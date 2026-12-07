@@ -1,0 +1,397 @@
+
+{% extends "base.html" %}
+{% block title %}Sign in | AirOps{% endblock %}
+{% block content %}
+
+<!-- Animated radar background -->
+<svg class="radar-bg"
+     viewBox="0 0 800 800"
+     preserveAspectRatio="xMidYMid slice"
+     aria-hidden="true">
+
+    <g fill="none" stroke="#243040" stroke-width="1">
+        <circle cx="400" cy="400" r="100"/>
+        <circle cx="400" cy="400" r="200"/>
+        <circle cx="400" cy="400" r="300"/>
+        <circle cx="400" cy="400" r="380"/>
+
+        <line x1="400" y1="20" x2="400" y2="780"/>
+        <line x1="20" y1="400" x2="780" y2="400"/>
+    </g>
+
+    <!-- Moving radar paths -->
+    <path class="radar-path"
+          d="M110 640 Q400 220 710 360"
+          fill="none"
+          stroke="#38BDF8"
+          stroke-width="1.5"
+          stroke-dasharray="6 10"/>
+
+    <path class="radar-path radar-path-2"
+          d="M160 180 Q420 300 690 640"
+          fill="none"
+          stroke="#38BDF8"
+          stroke-width="1.5"
+          stroke-dasharray="6 10"/>
+
+    <!-- Rotating radar sweep -->
+    <g class="radar-sweep">
+        <path d="M400 400 L400 20 A380 380 0 0 1 644 109 Z"
+              fill="#38BDF8"
+              opacity="0.20"/>
+    </g>
+
+    <!-- Pulsing radar points -->
+    <circle class="radar-pulse pulse-one"
+            cx="520" cy="250" r="5"
+            fill="#38BDF8"/>
+
+    <circle class="radar-pulse pulse-two"
+            cx="270" cy="520" r="5"
+            fill="#38BDF8"/>
+
+    <circle class="radar-pulse pulse-three"
+            cx="610" cy="500" r="5"
+            fill="#38BDF8"/>
+
+</svg>
+
+<div class="auth">
+
+    <!-- LEFT SIDE: LOGIN -->
+    <section class="auth-left">
+
+        <span class="brand-mark">
+            <i class="ti ti-plane-departure"></i>
+        </span>
+
+        <h1>AirOps</h1>
+
+        <p class="lead">
+            Sign in to continue. Every sign-in and action is recorded in the audit log.
+        </p>
+
+        {% for m in messages %}
+            <div class="alert {{ m.tags }}">{{ m }}</div>
+        {% endfor %}
+
+        <form method="post"
+              action="{% url 'login' %}"
+              class="login-form">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="role" id="role-input" value="">
+
+            <div class="chosen" id="role-chip">
+                Choose a role on the right
+            </div>
+
+            <label>
+                Username
+                <input type="text"
+                       name="username"
+                       id="username"
+                       autocomplete="username"
+                       required>
+            </label>
+
+            <label>
+                Password
+                <input type="password"
+                       name="password"
+                       id="password"
+                       autocomplete="current-password"
+                       required>
+            </label>
+
+            <button type="submit"
+                    class="btn primary"
+                    id="signin"
+                    disabled>
+                Sign in
+            </button>
+
+            <button type="button"
+                    class="link"
+                    id="demo-fill">
+                Fill in the demo account
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- RIGHT SIDE: ROLE SELECTION -->
+    <section class="auth-right">
+
+        <h2>Choose your role</h2>
+
+        <div class="role-grid"
+             id="role-grid"
+             data-selected="{{ selected|default:'' }}">
+
+            <!-- Role cards -->
+            {% for key, r in roles.items %}
+
+                <button type="button"
+                        class="role-card"
+                        data-role="{{ key }}"
+                        data-label="{{ r.label }}"
+                        style="--i: {{ forloop.counter0 }}">
+
+                    <span class="role-icon">
+                        <i class="ti {{ r.icon }}"></i>
+                    </span>
+
+                    <b>{{ r.label }}</b>
+
+                    <small>{{ r.tagline }}</small>
+
+                </button>
+
+            {% endfor %}
+
+            <!-- Role details -->
+            {% for key, r in roles.items %}
+
+                <section class="role-detail"
+                         data-role="{{ key }}">
+
+                    <h3>What a {{ r.label }} can do</h3>
+
+                    <ul>
+                        {% for c in r.can %}
+                            <li>
+                                <i class="ti ti-check"></i>
+                                {{ c }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <!-- Mini preview -->
+                    <div class="pv">
+
+                        {% if key == "planner" %}
+
+                            <div class="pl">
+                                <i style="left:0;width:26%"></i>
+                                <i style="left:30%;width:22%"></i>
+                                <i style="left:62%;width:28%"></i>
+                            </div>
+
+                            <div class="pl">
+                                <i style="left:0;width:18%"></i>
+                                <i class="r" style="left:60%;width:30%"></i>
+                            </div>
+
+                            <div class="pl">
+                                <i style="left:8%;width:28%"></i>
+                                <i style="left:42%;width:24%"></i>
+                            </div>
+
+                        {% elif key == "commander" %}
+
+                            <div class="pt">
+                                <span class="chip bad">2 tasks moved</span>
+                                <span class="chip ok">0 late</span>
+                            </div>
+
+                            <div class="pt">
+                                <span class="chip ok">Approve</span>
+                                <span class="chip bad">Reject</span>
+                            </div>
+
+                        {% elif key == "soldier" %}
+
+                            <div class="pt">
+                                <b>M4</b>
+                                Survey flight
+                                <span class="muted">06:00</span>
+                            </div>
+
+                            <div class="pt">
+                                <b>M6</b>
+                                Shuttle to Bravo
+                                <span class="chip bad">changed</span>
+                                <span class="muted">07:30</span>
+                            </div>
+
+                            <div class="pt">
+                                <b>M9</b>
+                                Evacuation
+                                <span class="muted">09:00</span>
+                            </div>
+
+                        {% else %}
+
+                            <div class="tiles">
+                                <div class="tile">
+                                    <i class="ti ti-plane"></i>
+                                </div>
+
+                                <div class="tile">
+                                    <i class="ti ti-helicopter"></i>
+                                </div>
+
+                                <div class="tile">
+                                    <i class="ti ti-truck"></i>
+                                </div>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const grid = document.getElementById("role-grid");
+
+    if (!grid) return;
+
+    const cards = [...grid.querySelectorAll(".role-card")];
+    const details = [...grid.querySelectorAll(".role-detail")];
+
+    const input = document.getElementById("role-input");
+    const chip = document.getElementById("role-chip");
+    const signin = document.getElementById("signin");
+    const demoFill = document.getElementById("demo-fill");
+
+    const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    function selectRole(role, animate = true) {
+
+        const selectedCard = cards.find(
+            card => card.dataset.role === role
+        );
+
+        // Check whether the role exists
+        if (!selectedCard) {
+            console.error("Invalid role:", role);
+            return;
+        }
+
+        // Save original positions
+        const first = cards.map(card =>
+            card.getBoundingClientRect()
+        );
+
+        // Activate selected layout
+        grid.classList.add("has-selection");
+
+        // Highlight selected card
+        cards.forEach(card => {
+            card.classList.toggle(
+                "selected",
+                card.dataset.role === role
+            );
+        });
+
+        // Show selected role details
+        details.forEach(detail => {
+            detail.classList.toggle(
+                "show",
+                detail.dataset.role === role
+            );
+        });
+
+        // Update login form
+        input.value = role;
+
+        chip.textContent =
+            "Signing in as " + selectedCard.dataset.label;
+
+        chip.classList.add("on");
+
+        signin.disabled = false;
+
+        // Animate card movement
+        if (animate && !reduce) {
+
+            cards.forEach((card, index) => {
+
+                const last = card.getBoundingClientRect();
+
+                const dx = first[index].left - last.left;
+                const dy = first[index].top - last.top;
+
+                if (dx !== 0 || dy !== 0) {
+
+                    card.animate(
+                        [
+                            {
+                                transform: `translate(${dx}px, ${dy}px)`
+                            },
+                            {
+                                transform: "translate(0, 0)"
+                            }
+                        ],
+                        {
+                            duration: 450,
+                            easing: "cubic-bezier(.2,.7,.2,1)"
+                        }
+                    );
+
+                }
+
+            });
+
+        }
+
+    }
+
+    // Role card click events
+    cards.forEach(card => {
+
+        card.addEventListener("click", function () {
+
+            selectRole(card.dataset.role, true);
+
+        });
+
+    });
+
+    // Demo account autofill
+    demoFill.addEventListener("click", function () {
+
+        if (!input.value) {
+
+            chip.textContent =
+                "Pick a role first, then use the demo account";
+
+            return;
+
+        }
+
+        document.getElementById("username").value =
+            input.value + "1";
+
+        document.getElementById("password").value =
+            "airops123";
+
+    });
+
+    // Restore previously selected role
+    if (grid.dataset.selected) {
+
+        selectRole(grid.dataset.selected, false);
+
+    }
+
+});
+</script>
+
+{% endblock %}

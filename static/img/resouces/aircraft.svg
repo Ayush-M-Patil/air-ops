@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" role="img" aria-label="Transport aircraft silhouette">
+  <rect width="200" height="120" fill="#1A2430"/>
+  <g fill="#38BDF8" opacity="0.9">
+    <path d="M100 14 L108 44 L176 74 L176 84 L108 70 L106 96 L124 106 L124 112 L100 108 L76 112 L76 106 L94 96 L92 70 L24 84 L24 74 L92 44 Z"/>
+  </g>
+  <circle cx="100" cy="60" r="3" fill="#0B0F14"/>
+</svg>

@@ -1,0 +1,651 @@
+
+:root {
+    --bg: #0B0F14;
+    --surface: #121821;
+    --surface-2: #18202B;
+    --border: #243040;
+    --border-2: #34465C;
+
+    --text: #E6EDF3;
+    --muted: #8B98A9;
+
+    --accent: #38BDF8;
+    --accent-bg: #0E3A52;
+
+    --ok: #34D399;
+    --ok-bg: #10321F;
+
+    --bad: #F87171;
+    --bad-bg: #4A1D22;
+}
+
+/* ---------- GLOBAL ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    background: var(--bg);
+    color: var(--text);
+
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.55;
+
+    position: relative;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 34px;
+    margin: 10px 0 0;
+}
+
+h2 {
+    font-size: 20px;
+    margin: 0 0 14px;
+}
+
+h3 {
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.lead {
+    color: var(--muted);
+    margin: 8px 0 22px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* ---------- RADAR BACKGROUND ---------- */
+
+/* Keep radar behind the entire login interface */
+.radar-bg {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 0;
+    opacity: 0.45;
+
+    pointer-events: none;
+}
+
+/* Login interface stays above radar */
+.auth {
+    position: relative;
+    z-index: 1;
+}
+
+/* Rotating radar sweep */
+.radar-sweep {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+
+    animation: radarRotate 8s linear infinite;
+}
+
+/* Moving dotted paths */
+.radar-path {
+    animation: radarDash 3s linear infinite;
+}
+
+.radar-path-2 {
+    animation-duration: 4.5s;
+}
+
+/* Pulsing radar points */
+.radar-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    animation: radarPulse 3s ease-out infinite;
+}
+
+.pulse-two {
+    animation-delay: 1s;
+}
+
+.pulse-three {
+    animation-delay: 2s;
+}
+
+/* Radar animations */
+@keyframes radarRotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes radarDash {
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -32;
+    }
+}
+
+@keyframes radarPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(4.4);
+        opacity: 0;
+    }
+}
+
+/* ---------- BRAND ---------- */
+
+.brand-mark {
+    display: inline-grid;
+    place-items: center;
+
+    width: 56px;
+    height: 56px;
+
+    border-radius: 14px;
+
+    background: var(--accent-bg);
+    color: var(--accent);
+
+    border: 1px solid var(--accent);
+
+    font-size: 28px;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.btn {
+    display: inline-block;
+
+    padding: 10px 16px;
+
+    border: 1px solid var(--border-2);
+    border-radius: 10px;
+
+    background: var(--surface);
+    color: var(--text);
+
+    font: inherit;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn:hover {
+    background: var(--surface-2);
+}
+
+.btn.primary {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.link {
+    all: unset;
+
+    color: var(--accent);
+    cursor: pointer;
+
+    font-size: 13px;
+    text-align: center;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- SIGN-IN PAGE ---------- */
+
+.auth {
+    min-height: 100vh;
+
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+}
+
+/* Left login panel */
+.auth-left {
+    background: var(--surface);
+
+    border-right: 1px solid var(--border);
+
+    padding: 48px 36px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Right role-selection panel */
+.auth-right {
+    padding: 48px 40px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    max-width: 880px;
+}
+
+/* ---------- LOGIN FORM ---------- */
+
+.login-form {
+    display: grid;
+    gap: 14px;
+}
+
+.login-form label {
+    display: grid;
+    gap: 6px;
+
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.login-form input {
+    background: var(--bg);
+
+    border: 1px solid var(--border);
+    color: var(--text);
+
+    border-radius: 10px;
+
+    padding: 10px 12px;
+
+    font: inherit;
+}
+
+.login-form input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* Selected role indicator */
+.chosen {
+    padding: 8px 12px;
+
+    border: 1px dashed var(--border-2);
+    border-radius: 10px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.chosen.on {
+    border: 1px solid var(--accent);
+
+    background: var(--accent-bg);
+    color: var(--accent);
+}
+
+/* ---------- ALERTS ---------- */
+
+.alert {
+    padding: 10px 12px;
+
+    border-radius: 10px;
+    margin-bottom: 14px;
+
+    font-size: 13px;
+
+    border: 1px solid var(--border);
+}
+
+.alert.error {
+    border-color: var(--bad);
+    background: var(--bad-bg);
+    color: var(--bad);
+}
+
+.alert.success {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+/* ---------- ROLE CARDS ---------- */
+
+.role-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.role-card {
+    all: unset;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    cursor: pointer;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 18px;
+
+    transition:
+        border-color 0.25s,
+        background 0.25s;
+
+    animation: rise 0.6s both;
+    animation-delay: calc(var(--i) * 90ms);
+}
+
+.role-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+}
+
+.role-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.role-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+
+    background: var(--accent-bg);
+    color: var(--accent);
+
+    display: grid;
+    place-items: center;
+
+    font-size: 22px;
+}
+
+.role-card small {
+    color: var(--muted);
+}
+
+/* ---------- ROLE DETAILS ---------- */
+
+.role-detail {
+    display: none;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 16px 20px;
+}
+
+.role-detail ul {
+    list-style: none;
+
+    margin: 8px 0 0;
+    padding: 0;
+
+    display: grid;
+    gap: 8px;
+}
+
+.role-detail li i {
+    color: var(--ok);
+    margin-right: 8px;
+}
+
+/* ---------- SELECTED ROLE LAYOUT ---------- */
+
+.role-grid.has-selection {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Selected card moves to top */
+.role-grid.has-selection .role-card.selected {
+    grid-column: 1 / -1;
+    order: 0;
+
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+
+/* Selected role details */
+.role-grid.has-selection .role-detail.show {
+    display: block;
+
+    grid-column: 1 / -1;
+    order: 1;
+
+    animation: rise 0.45s both;
+}
+
+/* Other cards become smaller */
+.role-grid.has-selection .role-card:not(.selected) {
+    order: 2;
+
+    padding: 12px 14px;
+}
+
+.role-grid.has-selection .role-card:not(.selected) small {
+    display: none;
+}
+
+/* ---------- MINI PREVIEWS ---------- */
+
+.pv {
+    margin-top: 14px;
+    padding: 10px;
+
+    background: var(--bg);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    display: grid;
+    gap: 6px;
+}
+
+/* Timeline bars */
+.pl {
+    position: relative;
+
+    height: 16px;
+
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+.pl i {
+    position: absolute;
+    top: 2px;
+
+    height: 12px;
+
+    border-radius: 3px;
+
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+}
+
+.pl i.r {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+}
+
+/* Preview text */
+.pt {
+    display: flex;
+    gap: 10px;
+
+    align-items: center;
+
+    font-size: 13px;
+}
+
+.pt b {
+    font-weight: 500;
+    min-width: 30px;
+}
+
+.pt .muted {
+    margin-left: auto;
+}
+
+/* Preview tiles */
+.tiles {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tile {
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    padding: 10px;
+
+    text-align: center;
+
+    color: var(--accent);
+    font-size: 22px;
+}
+
+/* Status chips */
+.chip {
+    display: inline-block;
+
+    font-size: 11px;
+
+    padding: 1px 9px;
+
+    border-radius: 999px;
+}
+
+.chip.ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+.chip.bad {
+    background: var(--bad-bg);
+    color: var(--bad);
+}
+
+/* ---------- WELCOME PAGE ---------- */
+
+.gate {
+    min-height: 100vh;
+
+    display: grid;
+    place-items: center;
+
+    padding: 24px;
+}
+
+.gate-inner {
+    max-width: 620px;
+    width: 100%;
+
+    text-align: center;
+}
+
+.panel {
+    text-align: left;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 16px 20px;
+
+    margin: 0 auto 20px;
+}
+
+/* ---------- GENERAL ANIMATIONS ---------- */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---------- RESPONSIVE DESIGN ---------- */
+
+@media (max-width: 900px) {
+
+    .auth {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-left {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .auth-right {
+        max-width: 100%;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .auth-left,
+    .auth-right {
+        padding: 30px 20px;
+    }
+
+    .role-grid,
+    .role-grid.has-selection {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .role-grid.has-selection .role-card.selected,
+    .role-grid.has-selection .role-detail.show {
+        grid-column: 1 / -1;
+    }
+
+}

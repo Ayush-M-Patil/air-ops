@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Welcome | AirOps{% endblock %}
+{% block content %}
+<div class="gate">
+  <div class="gate-inner">
+    <span class="brand-mark"><i class="ti {{ info.icon }}"></i></span>
+    <h1>Welcome, {{ info.label }}</h1>
+    <p class="lead">Signed in as <b>{{ user.username }}</b>. {{ info.tagline }}.</p>
+    <div class="panel">
+      <h3>What you can do</h3>
+      <ul>{% for c in info.can %}<li>{{ c }}</li>{% endfor %}</ul>
+    </div>
+    <div class="row-center">
+      <a class="btn primary" href="{% url 'mission_select' %}">Select a mission <i class="ti ti-arrow-right"></i></a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn">Sign out</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{# The frame every signed-in page lives in: sidebar + top bar. Pages only fill the "page" block. #}
+{% block content %}
+<div class="shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'welcome' %}">
+      <span class="brand-mark sm"><i class="ti ti-plane-departure"></i></span>
+      <span><b>AirOps</b><small>Resilient scheduling</small></span>
+    </a>
+    <div class="nav-label">Modules</div>
+    <nav>
+      {% for item in nav_items %}
+      <a class="nav-item {% if item.active %}active{% endif %}" href="{{ item.href }}">
+        <i class="ti {{ item.icon }}"></i><span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="top-title">{% block heading %}{% endblock %}</div>
+      <div class="top-right">
+        <span class="clock" id="utc-clock"></span>
+        <span class="user-pill"><i class="ti {{ role_info.icon }}"></i>{{ role_info.label }} &middot; {{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="icon-btn" title="Sign out"><i class="ti ti-logout"></i></button>
+        </form>
+      </div>
+    </header>
+    <main class="content">
+      {% for m in messages %}<div class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+      {% block page %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/app.js' %}"></script>
+{% block page_js %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{
+  "id": "relief-airlift",
+  "name": "Relief Airlift",
+  "status": "Active",
+  "priority": "High",
+  "horizon_hours": 12,
+  "description": "Move relief cargo and medical teams to three forward bases using four transport aircraft. Weather in the south-west may close runways during the day.",
+  "resources": [
+    {"id": "R1", "name": "Transport A", "type": "TRANSPORT", "status": "AVAILABLE", "health": 92, "fuel": 78, "image": "aircraft.svg"},
+    {"id": "R2", "name": "Transport B", "type": "TRANSPORT", "status": "AVAILABLE", "health": 88, "fuel": 71, "image": "aircraft.svg"},
+    {"id": "R3", "name": "Transport C", "type": "TRANSPORT", "status": "AVAILABLE", "health": 81, "fuel": 64, "image": "aircraft.svg"},
+    {"id": "R4", "name": "Transport D", "type": "TRANSPORT", "status": "AVAILABLE", "health": 95, "fuel": 90, "image": "aircraft.svg"}
+  ],
+  "tasks": [
+    {"id": "M1",  "name": "Cargo lift to Base Alpha",       "duration": 3,   "deadline": 6,  "priority": 2},
+    {"id": "M2",  "name": "Medical team to Base Alpha",     "duration": 2.5, "deadline": 8,  "priority": 3},
+    {"id": "M3",  "name": "Return and refuel",              "duration": 3,   "deadline": 12, "priority": 1},
+    {"id": "M4",  "name": "Survey flight",                  "duration": 2,   "deadline": 4,  "priority": 1},
+    {"id": "M5",  "name": "Cargo lift to Base Bravo",       "duration": 3.5, "deadline": 10, "priority": 2},
+    {"id": "M6",  "name": "Shuttle to Base Bravo",          "duration": 2.5, "deadline": 11, "priority": 2},
+    {"id": "M7",  "name": "Engineer team transfer",         "duration": 3,   "deadline": 8,  "priority": 2},
+    {"id": "M8",  "name": "Food supplies to Base Charlie",  "duration": 3,   "deadline": 10, "priority": 3},
+    {"id": "M9",  "name": "Evacuation flight",              "duration": 2,   "deadline": 12, "priority": 3},
+    {"id": "M10", "name": "Fuel bladder delivery",          "duration": 3,   "deadline": 6,  "priority": 2},
+    {"id": "M11", "name": "Communications kit",             "duration": 3,   "deadline": 9,  "priority": 1}
+  ],
+  "baseline": [
+    {"task": "M1",  "resource": "R1", "start": 0},
+    {"task": "M2",  "resource": "R1", "start": 3.5},
+    {"task": "M3",  "resource": "R1", "start": 7},
+    {"task": "M4",  "resource": "R2", "start": 0},
+    {"task": "M5",  "resource": "R2", "start": 2.5},
+    {"task": "M6",  "resource": "R2", "start": 6.5},
+    {"task": "M7",  "resource": "R3", "start": 1},
+    {"task": "M8",  "resource": "R3", "start": 5},
+    {"task": "M9",  "resource": "R3", "start": 9},
+    {"task": "M10", "resource": "R4", "start": 0},
+    {"task": "M11", "resource": "R4", "start": 4}
+  ],
+  "scenarios": [
+    {"id": "s1", "title": "Transport B hydraulic fault", "type": "Resource breakdown"},
+    {"id": "s2", "title": "Evacuation flight delayed by weather", "type": "Mission delay"},
+    {"id": "s3", "title": "Urgent medical flight added", "type": "New urgent mission"}
+  ]
+}

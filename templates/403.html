@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block title %}Not allowed | AirOps{% endblock %}
+{% block heading %}Access restricted{% endblock %}
+{% block page %}
+<div class="empty">
+  <i class="ti ti-lock"></i>
+  <h2>Your role can't open this page</h2>
+  <p>This attempt was recorded in the audit log.</p>
+  <a class="btn primary" href="{% url 'mission_select' %}">Back to missions</a>
+</div>
+{% endblock %}

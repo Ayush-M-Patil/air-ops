@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% block title %}{{ title }} | AirOps{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block page %}
+<div class="empty fade-in">
+  <i class="ti ti-hammer"></i>
+  <h2>{{ title }} is on the build list</h2>
+  <p>This page is planned and arrives in a later stage.</p>
+  <a class="btn" href="{% url 'mission_select' %}">Back to missions</a>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}{{ mission.name }} | AirOps{% endblock %}
+{% block heading %}{{ mission.name }}{% endblock %}
+{% block page %}
+
+<div class="page-head fade-in">
+  <div>
+    <h1>{{ mission.name }}</h1>
+    <p class="muted">{{ mission.description }}</p>
+  </div>
+  <div class="actions">
+    {% if can_replan %}
+      <button class="btn primary" type="button" disabled title="Arrives in Stage 3"><i class="ti ti-player-play"></i> Run baseline solve</button>
+      <a class="btn" href="{% url 'placeholder' slug='disruptions' %}"><i class="ti ti-alert-triangle"></i> Inject disruption</a>
+    {% elif my_role == 'commander' %}
+      <a class="btn primary" href="{% url 'placeholder' slug='approvals' %}"><i class="ti ti-checklist"></i> Open approvals</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi card fade-in" style="--i:0"><span class="k-label">Tasks scheduled</span>
+    <span class="k-value"><span data-count="{{ summary.tasks_scheduled }}">0</span> <small>/ {{ summary.tasks_total }}</small></span>
+    <span class="chip ok">Premade baseline</span></div>
+  <div class="kpi card fade-in" style="--i:1"><span class="k-label">Resources available</span>
+    <span class="k-value"><span data-count="{{ summary.resources_available }}">0</span> <small>/ {{ summary.resources_total }}</small></span>
+    <span class="chip ok">Ready</span></div>
+  <div class="kpi card fade-in" style="--i:2"><span class="k-label">Utilisation</span>
+    <span class="k-value"><span data-count="{{ summary.utilisation }}">0</span><small>%</small></span>
+    <span class="chip info">Over {{ horizon }} h</span></div>
+  <div class="kpi card fade-in" style="--i:3"><span class="k-label">Late tasks</span>
+    <span class="k-value"><span data-count="{{ summary.late }}">0</span></span>
+    <span class="chip {% if summary.late %}bad{% else %}ok{% endif %}">{% if summary.late %}Check plan{% else %}On track{% endif %}</span></div>
+</div>
+
+<section class="card fade-in" style="--i:4">
+  <div class="row-between"><h3>Baseline schedule</h3><span class="muted small-text">Hours from start. Hover a bar for details.</span></div>
+  <div id="gantt" class="gantt"></div>
+</section>
+
+<h3 class="section-title">Resources</h3>
+<div class="res-grid">
+  {% for r in mission.resources %}
+  <article class="card res-card fade-in" style="--i: {{ forloop.counter0 }}">
+    <div class="res-img"><img src="{% static 'img/resources/'|add:r.image %}" alt="{{ r.name }}"></div>
+    <div class="row-between"><b>{{ r.id }} {{ r.name }}</b>
+      <span class="chip {% if r.status == 'AVAILABLE' %}ok{% else %}bad{% endif %}">{{ r.status|title }}</span></div>
+    <div class="muted small-text">{{ r.type|title }}</div>
+    <div class="bar-label"><span>Health</span><span>{{ r.health }}%</span></div>
+    <div class="bar"><i style="width: {{ r.health }}%"></i></div>
+    <div class="bar-label"><span>Fuel</span><span>{{ r.fuel }}%</span></div>
+    <div class="bar alt"><i style="width: {{ r.fuel }}%"></i></div>
+  </article>
+  {% endfor %}
+</div>
+
+{% if can_see_scenarios %}
+<h3 class="section-title">Scenario library</h3>
+<div class="card fade-in">
+  <ul class="scenario-list">
+    {% for s in mission.scenarios %}
+    <li><i class="ti ti-bolt"></i><span>{{ s.title }}</span><span class="chip warn">{{ s.type }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="muted small-text">Replaying these scenarios arrives with the disruption engine.</p>
+</div>
+{% endif %}
+
+{{ gantt_rows|json_script:"gantt-data" }}
+{{ resource_ids|json_script:"resource-ids" }}
+{{ horizon|json_script:"gantt-horizon" }}
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="{% static 'js/gantt.js' %}"></script>
+{% endblock %}

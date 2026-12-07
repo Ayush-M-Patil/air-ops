@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block title %}Missions | AirOps{% endblock %}
+{% block heading %}Select a mission{% endblock %}
+{% block page %}
+<div class="page-head fade-in">
+  <div><h1>Missions</h1><p class="muted">Pick a mission to see its resources, schedule and status.</p></div>
+</div>
+<div class="mission-grid">
+  {% for m in missions %}
+  <a class="card mission-card fade-in" style="--i: {{ forloop.counter0 }}" href="{% url 'mission_dashboard' m.id %}">
+    <div class="row-between"><span class="chip ok">{{ m.status }}</span><span class="chip warn">{{ m.priority }} priority</span></div>
+    <h2>{{ m.name }}</h2>
+    <p class="muted">{{ m.description }}</p>
+    <div class="meta">
+      <span><i class="ti ti-list-details"></i> {{ m.task_count }} tasks</span>
+      <span><i class="ti ti-plane"></i> {{ m.resource_count }} resources</span>
+      <span><i class="ti ti-clock"></i> {{ m.window }} h window</span>
+    </div>
+    <span class="open-link">Open mission <i class="ti ti-arrow-right"></i></span>
+  </a>
+  {% empty %}
+  <div class="empty"><i class="ti ti-database-off"></i><h2>No missions found</h2><p>Add JSON files to <code>data/missions/</code>.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
