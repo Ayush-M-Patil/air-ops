@@ -1,0 +1,70 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Analytics | AirOps{% endblock %}
+{% block heading %}Analytics{% endblock %}
+{% block page %}
+{% if classification %}<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>{% endif %}
+
+<div class="page-head fade-in">
+  <div><h1>Analytics</h1>
+    <p class="muted">How plans move through approval, how busy the fleet is, how the strategies compare{% if can_audit %}, and what happened on the system{% endif %}.</p></div>
+  <form method="get" class="mission-pick">
+    <label class="k-label" for="mission-select">Mission</label>
+    <select name="mission" id="mission-select">
+      {% for c in allowed %}<option value="{{ c.id }}" {% if chosen and c.id == chosen.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi card fade-in" style="--i:0"><span class="k-label">Plans submitted</span>
+    <span class="k-value" data-count="{{ total_plans }}">0</span><span class="chip info">All time</span></div>
+  <div class="kpi card fade-in" style="--i:1"><span class="k-label">Approved</span>
+    <span class="k-value" data-count="{{ plan_counts.approved }}">0</span><span class="chip ok">Rejected: {{ plan_counts.rejected }}</span></div>
+  <div class="kpi card fade-in" style="--i:2"><span class="k-label">Waiting</span>
+    <span class="k-value" data-count="{{ plan_counts.pending }}">0</span>
+    <span class="chip {% if plan_counts.pending %}warn{% else %}ok{% endif %}">{% if plan_counts.pending %}Needs a decision{% else %}Nothing waiting{% endif %}</span></div>
+  <div class="kpi card fade-in" style="--i:3"><span class="k-label">Approval rate</span>
+    <span class="k-value">{% if stats.approval_rate is None %}-{% else %}{{ stats.approval_rate }}<small>%</small>{% endif %}</span>
+    <span class="chip info">Average decision: {{ avg_decision }}</span></div>
+</div>
+
+{% if can_audit %}
+<div class="kpi-row">
+  <div class="kpi card fade-in" style="--i:4"><span class="k-label">Sign-ins, last 24 h</span>
+    <span class="k-value" data-count="{{ last_day.signins }}">0</span><span class="chip ok">Successful</span></div>
+  <div class="kpi card fade-in" style="--i:5"><span class="k-label">Failed or locked, 24 h</span>
+    <span class="k-value" data-count="{{ last_day.failed }}">0</span>
+    <span class="chip {% if last_day.failed %}bad{% else %}ok{% endif %}">{% if last_day.failed %}Look at the audit log{% else %}Quiet{% endif %}</span></div>
+  <div class="kpi card fade-in" style="--i:6"><span class="k-label">Access denied, 24 h</span>
+    <span class="k-value" data-count="{{ last_day.denied }}">0</span>
+    <span class="chip {% if last_day.denied %}warn{% else %}ok{% endif %}">{% if last_day.denied %}Blocked attempts{% else %}None{% endif %}</span></div>
+</div>
+{% endif %}
+
+<div class="chart-grid">
+  <section class="card fade-in"><h3>Plans by status</h3><div id="chart-plans" class="chart-box"></div></section>
+  {% if can_audit %}
+  <section class="card fade-in"><h3>System activity, last 7 days</h3><div id="chart-activity" class="chart-box"></div></section>
+  {% endif %}
+  <section class="card fade-in"><h3>Fleet utilisation{% if mission %}: {{ mission.name }}{% endif %}</h3>
+    <div id="chart-util" class="chart-box"></div>
+    <p class="muted small-text">Share of the planning window each aircraft or vehicle is busy in the approved plan.</p></section>
+  <section class="card fade-in"><h3>Strategy benchmark</h3><div id="chart-bench" class="chart-box"></div>
+    <p class="muted small-text">Sample data{% if payload.bench %} for "{{ payload.bench.title }}"{% endif %}. Bars: tasks moved. Line: total delay in hours. The real numbers come from the solver.</p></section>
+</div>
+
+<h3 class="section-title">Download</h3>
+<div class="card fade-in export-row">
+  <a class="btn" href="{% url 'export_plans' %}"><i class="ti ti-download"></i> Plans (CSV)</a>
+  {% if can_audit %}<a class="btn" href="{% url 'export_audit' %}"><i class="ti ti-download"></i> Audit log (CSV, with fingerprints)</a>{% endif %}
+  <span class="muted small-text">Every download is recorded in the audit log.</span>
+</div>
+
+{{ payload|json_script:"analytics-data" }}
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="{% static 'js/analytics.js' %}"></script>
+{% endblock %}

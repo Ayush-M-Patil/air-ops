@@ -1,0 +1,82 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Simulation | AirOps{% endblock %}
+{% block heading %}Simulation{% endblock %}
+{% block page %}
+{% if classification %}<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>{% endif %}
+
+<div class="page-head fade-in">
+  <div><h1>Simulation clock</h1>
+    <p class="muted">Replay the mission day hour by hour. See who is flying, what goes wrong, and when the weather turns.</p></div>
+</div>
+
+{% if not model %}
+<div class="empty"><i class="ti ti-lock"></i><h2>No mission available</h2><p>There is no mission at your clearance level.</p></div>
+{% else %}
+
+<form method="get" class="card sim-options fade-in">
+  <div class="mission-pick"><label class="k-label" for="mission-select">Mission</label>
+    <select name="mission" id="mission-select">
+      {% for c in allowed %}<option value="{{ c.id }}" {% if chosen and c.id == chosen.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="mission-pick"><label class="k-label" for="plan-select">Plan to play</label>
+    <select name="plan" id="plan-select">
+      <option value="approved" {% if plan_choice != "original" %}selected{% endif %}>Latest approved plan</option>
+      <option value="original" {% if plan_choice == "original" %}selected{% endif %}>Original plan</option>
+    </select></div>
+  <div class="mission-pick"><label class="k-label" for="sim-select">Weather</label>
+    <select name="sim" id="sim-select">
+      {% for key, label in sims.items %}<option value="{{ key }}" {% if key == sim %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+  {% if fault_title %}
+  <label class="fault-toggle"><input type="checkbox" name="fault" value="1" id="fault-box" {% if fault %}checked{% endif %}>
+    <span>Include the breakdown:<br><b>{{ fault_title }}</b></span></label>
+  {% endif %}
+</form>
+
+{% if use_approved %}
+<div class="alert success"><i class="ti ti-circle-check"></i> Playing <b>approved plan #{{ approved.pk }}</b> (approved by {{ approved.decided_by_name }}).</div>
+{% else %}
+<div class="alert info"><i class="ti ti-info-circle"></i> Playing the <b>original plan</b>.{% if plan_choice != "original" %} No plan has been approved yet.{% endif %}</div>
+{% endif %}
+{% if source == "sample" and model.bases %}
+<div class="alert info"><i class="ti ti-cloud-off"></i> Live weather could not be reached, so sample (calm) weather is used.</div>
+{% endif %}
+{% if sim != "none" %}<div class="alert error"><i class="ti ti-flask"></i> <b>Weather simulation active.</b> Part of the weather is invented for the demonstration.</div>{% endif %}
+{% if model.dropped %}<div class="alert info"><i class="ti ti-arrow-back-up"></i> These tasks are not in this plan: {{ model.dropped|join:", " }}.</div>{% endif %}
+
+<div class="card sim-controls fade-in">
+  <button type="button" class="btn primary" id="sim-play"><i class="ti ti-player-play"></i> Play</button>
+  <button type="button" class="btn" id="sim-reset"><i class="ti ti-player-skip-back"></i> Reset</button>
+  <div class="seg"><button type="button" data-speed="1" class="on">1x</button><button type="button" data-speed="2">2x</button><button type="button" data-speed="4">4x</button></div>
+  <input type="range" id="sim-slider" min="0" max="720" step="5" value="0" aria-label="Mission time">
+  <div class="sim-clock mono" id="sim-clock">T+00:00</div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi card"><span class="k-label">Tasks done</span><span class="k-value" id="k-done">0</span><span class="chip ok">Completed</span></div>
+  <div class="kpi card"><span class="k-label">In flight</span><span class="k-value" id="k-active">0</span><span class="chip info">Right now</span></div>
+  <div class="kpi card"><span class="k-label">Blocked</span><span class="k-value" id="k-blocked">0</span><span class="chip bad">Cannot fly</span></div>
+  <div class="kpi card"><span class="k-label">Bases at risk</span><span class="k-value" id="k-haz">0</span><span class="chip warn">Weather now</span></div>
+</div>
+
+<div id="sim-warnings"></div>
+
+<section class="card fade-in"><div class="row-between"><h3>Timeline</h3><span class="muted small-text">The line shows the current time</span></div>
+  <div class="dg" id="sim-timeline"></div></section>
+
+<h3 class="section-title">Fleet</h3>
+<div class="fleet-grid" id="sim-fleet"></div>
+
+<div class="sim-bottom">
+  <section class="card"><h3>Weather at the bases now</h3><div id="sim-bases" class="chip-row"></div></section>
+  <section class="card"><h3>Event log</h3><ul id="sim-events" class="ev-list"></ul></section>
+</div>
+
+{{ model|json_script:"sim-data" }}
+{% endif %}
+{% endblock %}
+
+{% block page_js %}
+<script src="{% static 'js/simulation.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,10 @@
+/* Analytics page. */
+.mission-pick { display:flex; flex-direction:column; gap:6px; min-width:220px; }
+.mission-pick select { background:var(--bg); border:1px solid var(--border); color:var(--text);
+  border-radius:10px; padding:8px 10px; font:inherit; }
+.mission-pick select:focus { outline:none; border-color:var(--accent); }
+.chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:14px; margin-bottom:6px; }
+.chart-grid h3 { margin:0 0 6px; }
+.chart-box { width:100%; min-height:300px; }
+.chart-box p { padding-top:110px; text-align:center; }
+.export-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }

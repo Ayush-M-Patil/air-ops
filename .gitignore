@@ -26,4 +26,11 @@ media/
 # OS files
 .DS_Store
 Thumbs.db
-
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+runs/
+media/
+.env
+*.zip

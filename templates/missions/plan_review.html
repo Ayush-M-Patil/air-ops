@@ -1,0 +1,98 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Plan #{{ plan.pk }} | AirOps{% endblock %}
+{% block heading %}Plan #{{ plan.pk }}{% endblock %}
+{% block page %}
+<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>
+
+{% if is_sample %}
+<div class="alert info"><i class="ti ti-flask"></i>
+  <b>Sample result.</b> The proposed plan is a hand-made example until the solver is connected.</div>
+{% endif %}
+
+<div class="page-head fade-in">
+  <div>
+    <h1>{{ plan.scenario_title }}</h1>
+    <p class="muted">{{ plan.mission_name }} &middot; {{ strategy_label }}{% if plan.strategy == "stable" %} (weight {{ plan.weight }}){% endif %}
+      &middot; submitted by <b>{{ plan.submitted_by_name }}</b> on {{ plan.submitted_at|date:"d M Y H:i" }} UTC.
+      {% if plan.note %}<br>Note: <i>{{ plan.note }}</i>{% endif %}</p>
+  </div>
+  <div class="actions">
+    <span class="chip big {% if plan.state == 'approved' %}ok{% elif plan.state == 'rejected' %}bad{% elif plan.state == 'pending' %}warn{% else %}info{% endif %}">{{ plan.get_state_display }}</span>
+    <button type="button" class="btn" id="replay"><i class="ti ti-player-play"></i> Replay</button>
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi card"><span class="k-label">Tasks moved</span>
+    <span class="k-value">{{ diff.changed_count }} <small>/ {{ diff.total }}</small></span>
+    <span class="chip {% if diff.changed_count > 3 %}bad{% else %}ok{% endif %}">Proposed plan</span></div>
+  <div class="kpi card"><span class="k-label">Total delay</span>
+    <span class="k-value">{{ kpi_after.total_delay }} <small>h</small></span>
+    <span class="chip info">Before: {{ kpi_before.total_delay }} h</span></div>
+  <div class="kpi card"><span class="k-label">Missed deadlines</span>
+    <span class="k-value">{{ kpi_after.missed }}</span>
+    {% if kpi_after.dropped %}<span class="chip bad">{{ kpi_after.dropped }} dropped</span>
+    {% elif kpi_after.missed %}<span class="chip bad">Check plan</span>{% else %}<span class="chip ok">All met</span>{% endif %}</div>
+  <div class="kpi card"><span class="k-label">Stability score</span>
+    <span class="k-value">{{ diff.stability_score }}<small>%</small></span>
+    <span class="chip info">Shift: {{ diff.total_shift_hours }} h</span></div>
+</div>
+
+<div class="compare-grid">
+  <section class="card"><div class="row-between"><h3>Before: approved plan</h3><span class="muted small-text">Hours from start</span></div>
+    <div class="dg" id="dg-before"></div></section>
+  <section class="card"><div class="row-between"><h3>After: proposed plan</h3>
+    <span class="legend"><i class="lg lg-n"></i>unchanged <i class="lg lg-c"></i>moved <i class="lg lg-g"></i>old place <i class="lg lg-o"></i>outage</span></div>
+    <div class="dg" id="dg-after"></div></section>
+</div>
+
+<h3 class="section-title">Decision</h3>
+<div class="card decision">
+  {% if plan.state == 'pending' %}
+    {% if can_decide %}
+    <form method="post" action="{% url 'plan_decide' plan.pk %}">
+      {% csrf_token %}
+      <label class="k-label" for="comment">Comment (required when rejecting)</label>
+      <textarea id="comment" name="comment" maxlength="300" rows="3" placeholder="Why do you approve or reject this plan?"></textarea>
+      <div class="actions">
+        <button type="submit" name="decision" value="approve" class="btn approve"><i class="ti ti-check"></i> Approve plan</button>
+        <button type="submit" name="decision" value="reject" class="btn reject"><i class="ti ti-x"></i> Reject plan</button>
+      </div>
+    </form>
+    {% elif is_own %}
+    <p class="muted"><i class="ti ti-hourglass"></i> You submitted this plan. A commander has to decide on it.</p>
+    {% else %}
+    <p class="muted"><i class="ti ti-hourglass"></i> Waiting for the commander's decision.</p>
+    {% endif %}
+  {% elif plan.state == 'superseded' %}
+    <p class="muted"><i class="ti ti-replace"></i> A newer plan was submitted for this mission, so this one was replaced.</p>
+  {% else %}
+    <p><span class="chip {% if plan.state == 'approved' %}ok{% else %}bad{% endif %}">{{ plan.get_state_display }}</span>
+      by <b>{{ plan.decided_by_name }}</b> on {{ plan.decided_at|date:"d M Y H:i" }} UTC.</p>
+    {% if plan.decision_comment %}<p>Comment: <i>{{ plan.decision_comment }}</i></p>{% endif %}
+  {% endif %}
+</div>
+
+<h3 class="section-title">What changed</h3>
+<div class="card">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>Task</th><th>Name</th><th>Was</th><th>Now</th></tr></thead>
+    <tbody>
+      {% for c in diff.changed %}
+      <tr><td><b>{{ c.task }}</b></td><td>{{ c.name }}</td>
+          <td class="mono">{{ c.from.resource }} at {{ c.from.start }} h</td>
+          <td class="mono">{% if c.to %}{{ c.to.resource }} at {{ c.to.start }} h{% else %}<span class="chip bad">Dropped</span>{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">Nothing moved.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+{{ payload|json_script:"diff-data" }}
+{% endblock %}
+
+{% block page_js %}
+<script src="{% static 'js/diffgantt.js' %}"></script>
+{% endblock %}

@@ -3,7 +3,7 @@
 {% block title %}{{ mission.name }} | AirOps{% endblock %}
 {% block heading %}{{ mission.name }}{% endblock %}
 {% block page %}
-
+<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>
 <div class="page-head fade-in">
   <div>
     <h1>{{ mission.name }}</h1>
@@ -12,7 +12,7 @@
   <div class="actions">
     {% if can_replan %}
       <button class="btn primary" type="button" disabled title="Arrives in Stage 3"><i class="ti ti-player-play"></i> Run baseline solve</button>
-      <a class="btn" href="{% url 'placeholder' slug='disruptions' %}"><i class="ti ti-alert-triangle"></i> Inject disruption</a>
+      <a class="btn" href="{% url 'mission_disruptions' mission.id %}"><i class="ti ti-alert-triangle"></i> Inject disruption</a>
     {% elif my_role == 'commander' %}
       <a class="btn primary" href="{% url 'placeholder' slug='approvals' %}"><i class="ti ti-checklist"></i> Open approvals</a>
     {% endif %}

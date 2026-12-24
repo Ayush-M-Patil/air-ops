@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% block title %}Approvals | AirOps{% endblock %}
+{% block heading %}Approvals{% endblock %}
+{% block page %}
+<div class="page-head fade-in">
+  <div><h1>Approvals</h1>
+    <p class="muted">A planner proposes a new plan. The commander approves or rejects it. Soldiers only see approved plans.</p></div>
+</div>
+
+<h3 class="section-title">Waiting for a decision</h3>
+<div class="card fade-in">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>#</th><th>Mission</th><th>Disruption</th><th>Strategy</th><th>Submitted by</th><th>When (UTC)</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pending %}
+      <tr class="row-on">
+        <td><b>{{ p.pk }}</b></td><td>{{ p.mission_name }}</td><td>{{ p.scenario_title }}</td>
+        <td>{{ p.strategy }}{% if p.strategy == "stable" %} (weight {{ p.weight }}){% endif %}</td>
+        <td>{{ p.submitted_by_name }}</td><td class="mono">{{ p.submitted_at|date:"d M H:i" }}</td>
+        <td><a class="btn primary" href="{% url 'plan_review' p.pk %}">Review <i class="ti ti-arrow-right"></i></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="muted">Nothing is waiting. Plans appear here when a planner submits one from the re-plan studio.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<h3 class="section-title">History</h3>
+<div class="card fade-in">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>#</th><th>Mission</th><th>Disruption</th><th>Status</th><th>Submitted by</th><th>Decided by</th><th>Comment</th><th></th></tr></thead>
+    <tbody>
+      {% for p in history %}
+      <tr>
+        <td><b>{{ p.pk }}</b></td><td>{{ p.mission_name }}</td><td>{{ p.scenario_title }}</td>
+        <td><span class="chip {% if p.state == 'approved' %}ok{% elif p.state == 'rejected' %}bad{% else %}info{% endif %}">{{ p.get_state_display }}</span></td>
+        <td>{{ p.submitted_by_name }}</td><td>{{ p.decided_by_name|default:"-" }}</td><td>{{ p.decision_comment|default:"-" }}</td>
+        <td><a class="btn" href="{% url 'plan_review' p.pk %}">Open</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="muted">No decisions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

@@ -31,18 +31,20 @@ ROLES = {
 
 ALL = tuple(ROLES.keys())
 
+# Classification levels: a higher number means more sensitive.
+LEVELS = {1: "RESTRICTED", 2: "CONFIDENTIAL", 3: "SECRET"}
+LEVEL_NUMBER = {name: number for number, name in LEVELS.items()}
+
 # The sidebar is built from this list. "roles" decides who sees (and may open) each item.
 # Items with "url" point to a real page; items with "slug" open a "coming soon" page for now.
 NAV = [
     {"label": "Missions",       "icon": "ti-target",         "url": "mission_select",                "roles": ALL},
-    {"label": "Resources",      "icon": "ti-plane",          "slug": "resources",   "roles": ("planner", "commander", "admin")},
-    {"label": "Schedule",       "icon": "ti-timeline",       "slug": "schedule",    "roles": ALL},
-    {"label": "Disruptions",    "icon": "ti-alert-triangle", "slug": "disruptions", "roles": ("planner", "commander", "admin")},
-    {"label": "Re-plan studio", "icon": "ti-adjustments",    "slug": "replan",      "roles": ("planner", "admin")},
-    {"label": "Approvals",      "icon": "ti-checklist",      "slug": "approvals",   "roles": ("planner", "commander", "admin")},
-    {"label": "Weather",        "icon": "ti-cloud-storm",    "slug": "weather",     "roles": ("planner", "commander", "admin")},
-    {"label": "Simulation",     "icon": "ti-player-play",    "slug": "simulation",  "roles": ("planner", "admin")},
-    {"label": "Analytics",      "icon": "ti-chart-bar",      "slug": "analytics",   "roles": ("planner", "commander", "admin")},
-    {"label": "My tasks",       "icon": "ti-list-check",     "slug": "mytasks",     "roles": ("soldier",)},
-    {"label": "Audit log",      "icon": "ti-file-text",      "slug": "audit",       "roles": ("commander", "admin")},
+    {"label": "Disruptions",    "icon": "ti-alert-triangle", "url": "disruptions", "roles": ("planner", "commander", "admin")},
+    {"label": "Re-plan studio", "icon": "ti-adjustments",    "url": "replan",      "roles": ("planner", "admin")},
+    {"label": "Approvals",      "icon": "ti-checklist",      "url":"approvals",   "roles": ("planner", "commander", "admin")},
+    {"label": "Weather",        "icon": "ti-cloud-storm",    "url": "weather",     "roles": ("planner", "commander", "admin")},
+    {"label": "Simulation",     "icon": "ti-player-play",    "url": "simulation",  "roles": ("planner", "admin")},
+    {"label": "Analytics",      "icon": "ti-chart-bar",      "url": "analytics",   "roles": ("planner", "commander", "admin")},
+    {"label": "My tasks",       "icon": "ti-list-check",     "url": "mytasks",     "roles": ("soldier",)},
+    {"label": "Audit log",      "icon": "ti-file-text",      "url": "audit_log",                     "roles": ("commander", "admin")},
 ]

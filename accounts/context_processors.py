@@ -1,7 +1,8 @@
-"""Adds the sidebar items and the user's role to EVERY template automatically."""
+"""Adds the sidebar items, role, clearance, idle limit and approval badge to EVERY template automatically."""
+from django.conf import settings
 from django.urls import reverse
 
-from .roles import NAV, ROLES
+from .roles import LEVELS, NAV, ROLES
 
 
 def airops(request):
@@ -10,10 +11,22 @@ def airops(request):
     if profile is None:
         return {}
 
+    pending = 0
+    if profile.role == "commander":                       # the commander sees how many plans wait for a decision
+        from missions.models import PlanVersion           # imported here to avoid a start-up import loop
+        pending = PlanVersion.objects.filter(state="pending", level__lte=profile.clearance).count()
+
     items = []
     for n in NAV:
         if profile.role not in n["roles"]:
-            continue                                   # this role may not see this item
+            continue
         href = reverse(n["url"]) if "url" in n else reverse("placeholder", kwargs={"slug": n["slug"]})
-        items.append({**n, "href": href, "active": request.path.startswith(href)})
-    return {"nav_items": items, "my_role": profile.role, "role_info": ROLES[profile.role]}
+        badge = pending if n.get("url") == "approvals" and pending else 0
+        items.append({**n, "href": href, "active": request.path.startswith(href), "badge": badge})
+    return {
+        "nav_items": items,
+        "my_role": profile.role,
+        "role_info": ROLES[profile.role],
+        "clearance_name": LEVELS.get(profile.clearance, "RESTRICTED"),
+        "idle_seconds": settings.SESSION_COOKIE_AGE,
+    }

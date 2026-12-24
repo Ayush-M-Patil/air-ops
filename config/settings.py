@@ -19,13 +19,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f9v6f3hju1)cic84@^@jfqn2y3oqc-g&7yc@a6yib3jx2!z5wd'
+import os
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+# Real secrets come from environment variables. The fallbacks below are for local development only.
+SECRET_KEY = os.environ.get("AIROPS_SECRET_KEY", "dev-only-change-me")
+DEBUG = os.environ.get("AIROPS_DEBUG", "1") == "1"
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
 
 # Application definition
@@ -131,3 +130,17 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+# ---------------- Security settings ----------------
+AIROPS_MAX_FAILED_LOGINS = 5      # failed sign-ins before a username is locked
+AIROPS_LOCKOUT_MINUTES = 15       # how long the lock lasts
+
+SESSION_COOKIE_AGE = 15 * 60                 # seconds of inactivity before sign-out
+SESSION_SAVE_EVERY_REQUEST = True            # every page visit restarts the timer
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True       # closing the browser signs you out
+SESSION_COOKIE_HTTPONLY = True               # JavaScript cannot read the session cookie
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG            # cookies only over HTTPS once DEBUG is off
+CSRF_COOKIE_SECURE = not DEBUG
+X_FRAME_OPTIONS = "DENY"                     # the site cannot be shown inside another site's frame
+SECURE_CONTENT_TYPE_NOSNIFF = True
+AIROPS_SAMPLES_DIR = BASE_DIR / "data" / "samples"

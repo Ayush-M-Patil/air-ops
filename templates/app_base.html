@@ -14,6 +14,7 @@
       {% for item in nav_items %}
       <a class="nav-item {% if item.active %}active{% endif %}" href="{{ item.href }}">
         <i class="ti {{ item.icon }}"></i><span>{{ item.label }}</span>
+        {% if item.badge %}<span class="nav-badge">{{ item.badge }}</span>{% endif %}
       </a>
       {% endfor %}
     </nav>
@@ -24,6 +25,7 @@
       <div class="top-title">{% block heading %}{% endblock %}</div>
       <div class="top-right">
         <span class="clock" id="utc-clock"></span>
+        <span class="clr-pill clr-{{ clearance_name|lower }}" title="Your clearance level"><i class="ti ti-lock"></i>{{ clearance_name }}</span>
         <span class="user-pill"><i class="ti {{ role_info.icon }}"></i>{{ role_info.label }} &middot; {{ user.username }}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
@@ -37,9 +39,17 @@
     </main>
   </div>
 </div>
+
+<div id="idle-config" hidden data-seconds="{{ idle_seconds }}" data-url="{% url 'role_select' %}?expired=1" data-keepalive="{% url 'keepalive' %}"></div>
+<div id="idle-warning" class="idle-warn" hidden>
+  <i class="ti ti-clock"></i>
+  <span>Signing you out in <b id="idle-count">60</b> s because of inactivity.</span>
+  <button type="button" class="btn primary" id="idle-stay">Stay signed in</button>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/idle.js' %}"></script>
 {% block page_js %}{% endblock %}
 {% endblock %}

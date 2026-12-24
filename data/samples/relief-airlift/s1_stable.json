@@ -1,0 +1,19 @@
+{
+  "solver": "sample",
+  "status": "SAMPLE",
+  "note": "Hand-made example for building the screens. Replace with real solver output.",
+  "assignments": [
+    {"task": "M1",  "resource": "R1", "start": 0,   "end": 3},
+    {"task": "M2",  "resource": "R1", "start": 3.5, "end": 6},
+    {"task": "M3",  "resource": "R1", "start": 7,   "end": 10},
+    {"task": "M4",  "resource": "R2", "start": 0,   "end": 2},
+    {"task": "M6",  "resource": "R2", "start": 7,   "end": 9.5},
+    {"task": "M7",  "resource": "R3", "start": 1,   "end": 4},
+    {"task": "M8",  "resource": "R3", "start": 5,   "end": 8},
+    {"task": "M9",  "resource": "R3", "start": 9,   "end": 11},
+    {"task": "M10", "resource": "R4", "start": 0,   "end": 3},
+    {"task": "M11", "resource": "R4", "start": 4,   "end": 7},
+    {"task": "M5",  "resource": "R4", "start": 7,   "end": 10.5}
+  ],
+  "dropped": []
+}

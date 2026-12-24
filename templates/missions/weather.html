@@ -1,0 +1,97 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Weather | AirOps{% endblock %}
+{% block heading %}Weather{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% if classification %}<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>{% endif %}
+
+<div class="page-head fade-in">
+  <div><h1>Weather and hazards</h1>
+    <p class="muted">Conditions at the mission's bases for the next 12 hours, and which planned flights they could affect.</p></div>
+  <form method="get" class="wx-controls">
+    <div class="mission-pick"><label class="k-label" for="mission-select">Mission</label>
+      <select name="mission" id="mission-select">
+        {% for c in allowed %}<option value="{{ c.id }}" {% if chosen and c.id == chosen.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="mission-pick"><label class="k-label" for="sim-select">Conditions</label>
+      <select name="sim" id="sim-select">
+        {% for key, label in sims.items %}<option value="{{ key }}" {% if key == sim %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+  </form>
+</div>
+
+{% if not has_bases %}
+<div class="empty"><i class="ti ti-map-off"></i><h2>No bases defined for this mission</h2>
+  <p>Add a <code>"bases"</code> list (id, name, lat, lon) to the mission file.</p></div>
+{% else %}
+
+{% if source == "live" %}
+<div class="alert success"><i class="ti ti-cloud-check"></i> Live forecast from Open-Meteo, refreshed at most every 10 minutes.</div>
+{% else %}
+<div class="alert info"><i class="ti ti-cloud-off"></i> The live weather service could not be reached, so <b>sample weather</b> (calm conditions) is shown.</div>
+{% endif %}
+{% if sim != "none" %}
+<div class="alert error"><i class="ti ti-flask"></i> <b>Simulation active:</b> {{ sim_label }}
+  &mdash; the weather below is partly invented for a demonstration.</div>
+{% endif %}
+
+<div class="kpi-row">
+  <div class="kpi card fade-in" style="--i:0"><span class="k-label">Bases at high risk</span>
+    <span class="k-value" data-count="{{ counts.high }}">0</span>
+    <span class="chip {% if counts.high %}bad{% else %}ok{% endif %}">{% if counts.high %}Flights unsafe{% else %}None{% endif %}</span></div>
+  <div class="kpi card fade-in" style="--i:1"><span class="k-label">Bases at medium risk</span>
+    <span class="k-value" data-count="{{ counts.medium }}">0</span>
+    <span class="chip {% if counts.medium %}warn{% else %}ok{% endif %}">{% if counts.medium %}Watch closely{% else %}None{% endif %}</span></div>
+  <div class="kpi card fade-in" style="--i:2"><span class="k-label">Planned flights affected</span>
+    <span class="k-value" data-count="{{ impacts|length }}">0</span>
+    <span class="chip {% if impacts %}bad{% else %}ok{% endif %}">{% if impacts %}Consider a re-plan{% else %}All clear{% endif %}</span></div>
+</div>
+
+<section class="card fade-in"><div id="wx-map" class="wx-map"></div></section>
+
+<h3 class="section-title">Bases, next 12 hours</h3>
+<div class="card fade-in"><div class="table-wrap"><table class="log-table">
+  <thead><tr><th>Base</th><th>Risk</th><th>Now</th><th>Hour by hour (UTC)</th></tr></thead>
+  <tbody>
+  {% for c in cards %}
+  <tr>
+    <td><b>{{ c.name }}</b></td>
+    <td><span class="chip {% if c.level == 'high' %}bad{% elif c.level == 'medium' %}warn{% else %}ok{% endif %}">{{ c.level|upper }}</span></td>
+    <td class="muted">{{ c.now.temp }} &deg;C &middot; wind {{ c.now.wind }} / gusts {{ c.now.gust }} km/h &middot; visibility {{ c.now.vis }} m</td>
+    <td><div class="wx-strip">{% for h in c.hours %}<span class="wx wx-{{ h.level }}" title="{{ h.time }}: {% if h.reasons %}{{ h.reasons|join:', ' }}{% else %}calm{% endif %}">{{ h.time|slice:":2" }}</span>{% endfor %}</div></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>
+  <p class="muted small-text">Green = calm. Amber = gusts over 40 km/h, visibility under 5 km or rain over 4 mm/h. Red = thunderstorm, gusts over 60 km/h, visibility under 1 km or rain over 10 mm/h. Hover a block for the reason.</p>
+</div>
+
+<h3 class="section-title">Weather impact on planned flights</h3>
+<div class="card fade-in">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>Task</th><th>Name</th><th>Base</th><th>Flight window</th><th>Risk</th><th>Why</th><th>Risky hours (UTC)</th></tr></thead>
+    <tbody>
+    {% for t in impacts %}
+    <tr>
+      <td><b>{{ t.task }}</b></td><td>{{ t.name }}</td><td>{{ t.base }}</td><td class="mono">{{ t.start }} to {{ t.end }} h</td>
+      <td><span class="chip {% if t.level == 'high' %}bad{% else %}warn{% endif %}">{{ t.level|upper }}</span></td>
+      <td>{{ t.reasons|join:", " }}</td><td class="mono">{{ t.hours|join:", " }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">No planned flight meets bad weather in the next 12 hours.</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <div class="actions">
+    <button type="button" class="btn primary" disabled title="Arrives when the solver is connected"><i class="ti ti-adjustments"></i> Re-plan with weather</button>
+    <span class="muted small-text">Mission hour 0 is taken as the current time. Re-planning around weather needs the real solver.</span>
+  </div>
+</div>
+
+{{ payload|json_script:"weather-data" }}
+{% endif %}
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/weathermap.js' %}"></script>
+{% endblock %}

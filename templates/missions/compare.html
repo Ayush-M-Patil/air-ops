@@ -1,0 +1,129 @@
+{% extends "app_base.html" %}
+{% load static %}
+{% block title %}Re-plan studio | AirOps{% endblock %}
+{% block heading %}Re-plan studio{% endblock %}
+{% block page %}
+<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>
+
+{% if is_sample %}
+<div class="alert info"><i class="ti ti-flask"></i>
+  <b>Sample result.</b> This is a hand-made example used to build the screen. Real numbers appear when the solver is connected.</div>
+{% endif %}
+
+<div class="page-head fade-in">
+  <div>
+    <h1>{{ scenario.title }}</h1>
+    <p class="muted">{{ mission.name }} &middot; {{ scenario.type }}. Red tasks moved; dashed outlines show where they used to be.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn" id="replay"><i class="ti ti-player-play"></i> Replay</button>
+        {% if my_role == 'planner' or my_role == 'admin' %}
+    <form method="post" action="{% url 'plan_submit' mission.id scenario.id %}" class="submit-form">
+      {% csrf_token %}
+      <input type="hidden" name="strategy" value="{{ strategy }}">
+      <input type="hidden" name="weight" value="{{ weight }}">
+      <input type="text" name="note" maxlength="300" placeholder="Note for the commander (optional)">
+      <button type="submit" class="btn primary"><i class="ti ti-send"></i> Submit for approval</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="studio card fade-in" id="studio">
+  <input type="hidden" name="strategy" value="{{ strategy }}">
+  <div class="studio-col">
+    <div class="k-label">Strategy</div>
+    <div class="seg">
+      {% for key, label in strategies.items %}
+      <a class="{% if strategy == key %}on{% endif %}" href="?strategy={{ key }}&amp;weight={{ weight }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="studio-col grow">
+    <div class="k-label">Stability weight: <output id="wval">{{ weight }}</output></div>
+    <input type="range" name="weight" id="weight" min="0" max="100" step="25" value="{{ weight }}" {% if strategy != 'stable' %}disabled{% endif %}>
+    <div class="range-labels"><span>Fewest delays</span><span>Fewest changes</span></div>
+    <p class="muted small-text">{% if strategy == 'stable' %}Drag to choose how strongly changing the plan is discouraged.{% else %}The slider applies to the stable re-plan. Pick it above.{% endif %}</p>
+  </div>
+  <div class="studio-col">
+    <div class="k-label">Frozen window</div>
+    <select disabled><option>Not available yet</option></select>
+    <p class="muted small-text">Added when the solver supports it.</p>
+  </div>
+</form>
+
+<div class="kpi-row">
+  <div class="kpi card fade-in" style="--i:0"><span class="k-label">Tasks moved</span>
+    <span class="k-value">{{ diff.changed_count }} <small>/ {{ diff.total }}</small></span>
+    <span class="chip {% if diff.changed_count > 3 %}bad{% else %}ok{% endif %}">{{ strategy_label }}</span></div>
+  <div class="kpi card fade-in" style="--i:1"><span class="k-label">Total delay</span>
+    <span class="k-value">{{ kpi_after.total_delay }} <small>h</small></span>
+    <span class="chip info">Before: {{ kpi_before.total_delay }} h</span></div>
+  <div class="kpi card fade-in" style="--i:2"><span class="k-label">Missed deadlines</span>
+    <span class="k-value">{{ kpi_after.missed }}</span>
+    {% if kpi_after.dropped %}<span class="chip bad">{{ kpi_after.dropped }} dropped</span>
+    {% elif kpi_after.missed %}<span class="chip bad">Check plan</span>
+    {% else %}<span class="chip ok">All met</span>{% endif %}</div>
+  <div class="kpi card fade-in" style="--i:3"><span class="k-label">Stability score</span>
+    <span class="k-value">{{ diff.stability_score }}<small>%</small></span>
+    <span class="chip info">Shift: {{ diff.total_shift_hours }} h</span></div>
+</div>
+
+<div class="compare-grid">
+  <section class="card fade-in" style="--i:4">
+    <div class="row-between"><h3>Before: approved plan</h3><span class="muted small-text">Hours from start</span></div>
+    <div class="dg" id="dg-before"></div>
+  </section>
+  <section class="card fade-in" style="--i:5">
+    <div class="row-between"><h3>After: {{ strategy_label|lower }}</h3>
+      <span class="legend"><i class="lg lg-n"></i>unchanged <i class="lg lg-c"></i>moved <i class="lg lg-g"></i>old place <i class="lg lg-o"></i>outage</span></div>
+    <div class="dg" id="dg-after"></div>
+  </section>
+</div>
+
+<h3 class="section-title">Strategies side by side</h3>
+<div class="card fade-in">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>Strategy</th><th>Tasks moved</th><th>Total delay</th><th>Missed deadlines</th><th>Dropped</th><th>Stability</th></tr></thead>
+    <tbody>
+      {% for r in table %}
+      <tr {% if r.active %}class="row-on"{% endif %}>
+        <td><b>{{ r.label }}</b>{% if r.active %} <span class="chip info">showing</span>{% endif %}</td>
+        <td>{{ r.changed }} of {{ r.total }}</td><td>{{ r.delay }} h</td><td>{{ r.missed }}</td><td>{{ r.dropped }}</td><td>{{ r.stability }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<h3 class="section-title">Trade-off: stability weight against changes and delay</h3>
+<div class="card fade-in">
+  <div id="tradeoff" class="tradeoff"></div>
+  <p class="muted small-text">Sample data. More weight on stability moves fewer tasks but can add delay. The real curve comes from the solver.</p>
+</div>
+
+<h3 class="section-title">What changed</h3>
+<div class="card fade-in">
+  <div class="table-wrap"><table class="log-table">
+    <thead><tr><th>Task</th><th>Name</th><th>Was</th><th>Now</th></tr></thead>
+    <tbody>
+      {% for c in diff.changed %}
+      <tr><td><b>{{ c.task }}</b></td><td>{{ c.name }}</td>
+          <td class="mono">{{ c.from.resource }} at {{ c.from.start }} h</td>
+          <td class="mono">{% if c.to %}{{ c.to.resource }} at {{ c.to.start }} h{% else %}<span class="chip bad">Dropped</span>{% endif %}</td></tr>
+      {% empty %}
+      <tr><td colspan="4" class="muted">Nothing moved.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+{{ payload|json_script:"diff-data" }}
+{{ trade|json_script:"tradeoff-data" }}
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="{% static 'js/diffgantt.js' %}"></script>
+<script src="{% static 'js/tradeoff.js' %}"></script>
+{% endblock %}

@@ -3,8 +3,14 @@
   "name": "Relief Airlift",
   "status": "Active",
   "priority": "High",
+  "classification": "RESTRICTED",
   "horizon_hours": 12,
   "description": "Move relief cargo and medical teams to three forward bases using four transport aircraft. Weather in the south-west may close runways during the day.",
+  "bases": [
+    {"id": "Alpha",   "name": "Base Alpha",   "lat": 18.58, "lon": 73.92},
+    {"id": "Bravo",   "name": "Base Bravo",   "lat": 21.09, "lon": 79.05},
+    {"id": "Charlie", "name": "Base Charlie", "lat": 17.45, "lon": 78.47}
+  ],
   "resources": [
     {"id": "R1", "name": "Transport A", "type": "TRANSPORT", "status": "AVAILABLE", "health": 92, "fuel": 78, "image": "aircraft.svg"},
     {"id": "R2", "name": "Transport B", "type": "TRANSPORT", "status": "AVAILABLE", "health": 88, "fuel": 71, "image": "aircraft.svg"},
@@ -12,14 +18,14 @@
     {"id": "R4", "name": "Transport D", "type": "TRANSPORT", "status": "AVAILABLE", "health": 95, "fuel": 90, "image": "aircraft.svg"}
   ],
   "tasks": [
-    {"id": "M1",  "name": "Cargo lift to Base Alpha",       "duration": 3,   "deadline": 6,  "priority": 2},
-    {"id": "M2",  "name": "Medical team to Base Alpha",     "duration": 2.5, "deadline": 8,  "priority": 3},
+    {"id": "M1",  "name": "Cargo lift to Base Alpha",       "duration": 3,   "deadline": 6,  "priority": 2, "base": "Alpha"},
+    {"id": "M2",  "name": "Medical team to Base Alpha",     "duration": 2.5, "deadline": 8,  "priority": 3, "base": "Alpha"},
     {"id": "M3",  "name": "Return and refuel",              "duration": 3,   "deadline": 12, "priority": 1},
     {"id": "M4",  "name": "Survey flight",                  "duration": 2,   "deadline": 4,  "priority": 1},
-    {"id": "M5",  "name": "Cargo lift to Base Bravo",       "duration": 3.5, "deadline": 10, "priority": 2},
-    {"id": "M6",  "name": "Shuttle to Base Bravo",          "duration": 2.5, "deadline": 11, "priority": 2},
+    {"id": "M5",  "name": "Cargo lift to Base Bravo",       "duration": 3.5, "deadline": 10, "priority": 2, "base": "Bravo"},
+    {"id": "M6",  "name": "Shuttle to Base Bravo",          "duration": 2.5, "deadline": 11, "priority": 2, "base": "Bravo"},
     {"id": "M7",  "name": "Engineer team transfer",         "duration": 3,   "deadline": 8,  "priority": 2},
-    {"id": "M8",  "name": "Food supplies to Base Charlie",  "duration": 3,   "deadline": 10, "priority": 3},
+    {"id": "M8",  "name": "Food supplies to Base Charlie",  "duration": 3,   "deadline": 10, "priority": 3, "base": "Charlie"},
     {"id": "M9",  "name": "Evacuation flight",              "duration": 2,   "deadline": 12, "priority": 3},
     {"id": "M10", "name": "Fuel bladder delivery",          "duration": 3,   "deadline": 6,  "priority": 2},
     {"id": "M11", "name": "Communications kit",             "duration": 3,   "deadline": 9,  "priority": 1}
@@ -38,8 +44,8 @@
     {"task": "M11", "resource": "R4", "start": 4}
   ],
   "scenarios": [
-    {"id": "s1", "title": "Transport B hydraulic fault", "type": "Resource breakdown"},
-    {"id": "s2", "title": "Evacuation flight delayed by weather", "type": "Mission delay"},
+    {"id": "s1", "title": "Transport B hydraulic fault", "type": "Resource breakdown", "resource": "R2", "from": 2, "to": 7},
+    {"id": "s2", "title": "Evacuation flight delayed by weather", "type": "Mission delay", "task": "M9", "delay": 1.5},
     {"id": "s3", "title": "Urgent medical flight added", "type": "New urgent mission"}
   ]
 }

@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}My tasks | AirOps{% endblock %}
+{% block heading %}My tasks{% endblock %}
+{% block page %}
+{% if classification %}<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>{% endif %}
+
+<div class="page-head fade-in">
+  <div>
+    <h1>My tasks</h1>
+    {% if mission and resource %}
+    <p class="muted">{{ mission.name }} &middot; crew of <b>{{ resource }}</b>.
+      {% if plan %}Plan #{{ plan.pk }}, approved by {{ plan.decided_by_name }} on {{ plan.decided_at|date:"d M H:i" }} UTC.
+      {% else %}This is the original plan. No change has been approved yet.{% endif %}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if not mission %}
+<div class="empty"><i class="ti ti-lock"></i><h2>No mission available</h2><p>There is no mission at your clearance level.</p></div>
+{% elif not resource %}
+<div class="empty"><i class="ti ti-plane-off"></i><h2>No aircraft or vehicle assigned</h2><p>Ask an admin to assign your crew.</p></div>
+{% else %}
+  {% if removed %}
+  <div class="alert error"><b><i class="ti ti-arrow-back-up"></i> Taken off your list</b>
+    <ul>{% for r in removed %}<li><b>{{ r.task }}</b> {{ r.name }} (was {{ r.was }}): {{ r.where }}.</li>{% endfor %}</ul></div>
+  {% endif %}
+  <div class="task-list">
+    {% for t in mine %}
+    <div class="card task-row {% if t.changed %}task-changed{% endif %} fade-in" style="--i: {{ forloop.counter0 }}">
+      <div class="task-time mono">{{ t.start }} to {{ t.end }} h</div>
+      <div class="task-main"><b>{{ t.task }}</b> {{ t.name }}</div>
+      {% if t.changed %}<span class="chip bad">CHANGED &middot; was {{ t.was }}</span>{% else %}<span class="chip ok">Unchanged</span>{% endif %}
+    </div>
+    {% empty %}
+    <div class="empty"><i class="ti ti-checklist"></i><h2>No tasks for your crew</h2></div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

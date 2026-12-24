@@ -3,6 +3,8 @@ import json
 
 from django.conf import settings
 
+from accounts.roles import LEVEL_NUMBER
+
 
 def _load_all():
     missions = {}
@@ -13,6 +15,16 @@ def _load_all():
     return missions
 
 
+def classification_of(m):
+    """RESTRICTED / CONFIDENTIAL / SECRET. A missing or unknown label counts as SECRET (fail closed)."""
+    name = str(m.get("classification", "SECRET")).upper()
+    return name if name in LEVEL_NUMBER else "SECRET"
+
+
+def level_of(m):
+    return LEVEL_NUMBER[classification_of(m)]
+
+
 def list_missions():
     """Short version of every mission, for the mission-select cards."""
     return [
@@ -20,6 +32,7 @@ def list_missions():
             "id": m["id"], "name": m["name"], "status": m["status"], "priority": m["priority"],
             "description": m["description"], "task_count": len(m["tasks"]),
             "resource_count": len(m["resources"]), "window": m["horizon_hours"],
+            "classification": classification_of(m), "level": level_of(m),
         }
         for m in _load_all().values()
     ]

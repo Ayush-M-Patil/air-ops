@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}Disruptions | AirOps{% endblock %}
+{% block heading %}Disruption center{% endblock %}
+{% block page %}
+<div class="classif classif-{{ classification|lower }}">{{ classification }}</div>
+
+<div class="page-head fade-in">
+  <div>
+    <h1>Disruption center</h1>
+    <p class="muted">Mission: <b>{{ mission.name }}</b>. Pick something that went wrong and see how the plan changes.</p>
+  </div>
+</div>
+
+<div class="alert info"><i class="ti ti-flask"></i>
+  <b>Sample results.</b> Until the real solver is connected, each scenario shows a hand-made example result.
+  Scenarios without a sample are marked and cannot be injected yet.</div>
+
+<div class="scenario-grid">
+  {% for s in scenarios %}
+  <div class="card scenario-card fade-in" style="--i: {{ forloop.counter0 }}">
+    <div class="row-between">
+      <span class="chip warn"><i class="ti ti-bolt"></i> {{ s.type }}</span>
+      {% if s.available %}<span class="chip ok">Sample ready</span>{% else %}<span class="chip">Needs the solver</span>{% endif %}
+    </div>
+    <h2>{{ s.title }}</h2>
+    <p class="muted">
+      {% if s.type == "Resource breakdown" %}{{ s.resource }} is unavailable from hour {{ s.from }} to hour {{ s.to }}.
+      {% elif s.type == "Mission delay" %}Task {{ s.task }} is delayed by {{ s.delay }} hours.
+      {% else %}A new high-priority task has to be fitted in.{% endif %}
+    </p>
+    {% if s.available %}
+    <form method="post" action="{% url 'inject_disruption' mission.id s.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn primary"><i class="ti ti-bolt"></i> Inject and compare</button>
+    </form>
+    {% else %}
+    <button type="button" class="btn" disabled><i class="ti ti-clock"></i> Waiting for the solver</button>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="empty"><i class="ti ti-bolt-off"></i><h2>No scenarios for this mission</h2></div>
+  {% endfor %}
+</div>
+{% endblock %}

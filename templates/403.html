@@ -4,8 +4,8 @@
 {% block page %}
 <div class="empty">
   <i class="ti ti-lock"></i>
-  <h2>Your role can't open this page</h2>
-  <p>This attempt was recorded in the audit log.</p>
+  <h2>You can't open this</h2>
+  <p>{{ reason|default:"Your role is not allowed to open this page." }} This attempt was recorded in the audit log.</p>
   <a class="btn primary" href="{% url 'mission_select' %}">Back to missions</a>
 </div>
 {% endblock %}
