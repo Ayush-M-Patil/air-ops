@@ -43,7 +43,7 @@
 <div class="res-grid">
   {% for r in mission.resources %}
   <article class="card res-card fade-in" style="--i: {{ forloop.counter0 }}">
-    <div class="res-img"><img src="{% static 'img/resources/'|add:r.image %}" alt="{{ r.name }}"></div>
+    <div class="res-img"><img src="{% static img/resouces/|add:r.image %}" alt="{{ r.name }}"></div>
     <div class="row-between"><b>{{ r.id }} {{ r.name }}</b>
       <span class="chip {% if r.status == 'AVAILABLE' %}ok{% else %}bad{% endif %}">{{ r.status|title }}</span></div>
     <div class="muted small-text">{{ r.type|title }}</div>
