@@ -1,0 +1,288 @@
+{
+  "id": "flood-survey",
+  "name": "Flood Survey & Relief",
+  "status": "Planned",
+  "priority": "Medium",
+  "classification": "RESTRICTED",
+  "horizon_hours": 14,
+  "description": "Synthetic exercise: two survey drones map flood damage while three transports deliver relief supplies and move rescue teams.",
+  "bases": [
+    {
+      "id": "Orion",
+      "name": "Camp Orion",
+      "lat": 18.52,
+      "lon": 73.86
+    },
+    {
+      "id": "Eclipse",
+      "name": "Camp Eclipse",
+      "lat": 20.0,
+      "lon": 73.79
+    },
+    {
+      "id": "Zenith",
+      "name": "Camp Zenith",
+      "lat": 16.7,
+      "lon": 74.24
+    }
+  ],
+  "resources": [
+    {
+      "id": "S1",
+      "name": "Survey Drone A",
+      "type": "SURVEY",
+      "status": "AVAILABLE",
+      "health": 94,
+      "fuel": 85,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "S2",
+      "name": "Survey Drone B",
+      "type": "SURVEY",
+      "status": "AVAILABLE",
+      "health": 87,
+      "fuel": 72,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "T1",
+      "name": "Transport A",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 90,
+      "fuel": 80,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "T2",
+      "name": "Transport B",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 83,
+      "fuel": 66,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "T3",
+      "name": "Transport C",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 76,
+      "fuel": 58,
+      "image": "aircraft.svg"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "F1",
+      "name": "Flood mapping - river basin",
+      "duration": 3,
+      "deadline": 6,
+      "priority": 3,
+      "resource_type": "SURVEY",
+      "base": "Orion"
+    },
+    {
+      "id": "F2",
+      "name": "Damage survey - east district",
+      "duration": 2.5,
+      "deadline": 8,
+      "priority": 2,
+      "resource_type": "SURVEY",
+      "base": "Eclipse"
+    },
+    {
+      "id": "F3",
+      "name": "Bridge inspection",
+      "duration": 2,
+      "deadline": 10,
+      "priority": 2,
+      "resource_type": "SURVEY"
+    },
+    {
+      "id": "F4",
+      "name": "Post-relief re-survey",
+      "duration": 3,
+      "deadline": 14,
+      "priority": 1,
+      "resource_type": "SURVEY",
+      "predecessors": [
+        "F1"
+      ]
+    },
+    {
+      "id": "F5",
+      "name": "Food packets to Camp Orion",
+      "duration": 3,
+      "deadline": 8,
+      "priority": 3,
+      "resource_type": "TRANSPORT",
+      "base": "Orion"
+    },
+    {
+      "id": "F6",
+      "name": "Medical supplies to Camp Eclipse",
+      "duration": 3.5,
+      "deadline": 9,
+      "priority": 3,
+      "resource_type": "TRANSPORT",
+      "base": "Eclipse"
+    },
+    {
+      "id": "F7",
+      "name": "Rescue team shuttle",
+      "duration": 2,
+      "deadline": 6,
+      "priority": 3,
+      "resource_type": "TRANSPORT"
+    },
+    {
+      "id": "F8",
+      "name": "Water purifiers to Camp Zenith",
+      "duration": 3,
+      "deadline": 11,
+      "priority": 2,
+      "resource_type": "TRANSPORT",
+      "base": "Zenith"
+    },
+    {
+      "id": "F9",
+      "name": "Tent delivery",
+      "duration": 3,
+      "deadline": 12,
+      "priority": 1,
+      "resource_type": "TRANSPORT"
+    },
+    {
+      "id": "F10",
+      "name": "Fuel resupply",
+      "duration": 2.5,
+      "deadline": 14,
+      "priority": 1,
+      "resource_type": "TRANSPORT"
+    },
+    {
+      "id": "F11",
+      "name": "Evacuation - group 1",
+      "duration": 2,
+      "deadline": 10,
+      "priority": 3,
+      "resource_type": "TRANSPORT",
+      "predecessors": [
+        "F7"
+      ]
+    },
+    {
+      "id": "F12",
+      "name": "Evacuation - group 2",
+      "duration": 2,
+      "deadline": 13,
+      "priority": 2,
+      "resource_type": "TRANSPORT",
+      "predecessors": [
+        "F11"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "Transport A engine fault",
+      "type": "Resource breakdown",
+      "resource": "T1",
+      "from": 2,
+      "to": 8
+    },
+    {
+      "id": "s2",
+      "title": "Medical supplies delayed at depot",
+      "type": "Mission delay",
+      "task": "F6",
+      "delay": 2
+    },
+    {
+      "id": "s3",
+      "title": "Urgent rescue lift added",
+      "type": "New urgent mission",
+      "urgent_task": {
+        "id": "U1",
+        "name": "Urgent rescue lift",
+        "duration": 2,
+        "earliest_start": 3,
+        "deadline": 8,
+        "priority": 5,
+        "resource_type": "TRANSPORT"
+      }
+    },
+    {
+      "id": "s4",
+      "title": "Survey Drone B recalled early",
+      "type": "Early return",
+      "resource": "S2",
+      "available_until": 6
+    }
+  ],
+  "baseline": [
+    {
+      "task": "F1",
+      "resource": "S1",
+      "start": 0
+    },
+    {
+      "task": "F4",
+      "resource": "S1",
+      "start": 3
+    },
+    {
+      "task": "F3",
+      "resource": "S2",
+      "start": 0
+    },
+    {
+      "task": "F2",
+      "resource": "S2",
+      "start": 2
+    },
+    {
+      "task": "F10",
+      "resource": "T1",
+      "start": 0
+    },
+    {
+      "task": "F5",
+      "resource": "T1",
+      "start": 2.5
+    },
+    {
+      "task": "F9",
+      "resource": "T1",
+      "start": 5.5
+    },
+    {
+      "task": "F7",
+      "resource": "T2",
+      "start": 0
+    },
+    {
+      "task": "F11",
+      "resource": "T2",
+      "start": 2
+    },
+    {
+      "task": "F12",
+      "resource": "T2",
+      "start": 4
+    },
+    {
+      "task": "F8",
+      "resource": "T3",
+      "start": 0
+    },
+    {
+      "task": "F6",
+      "resource": "T3",
+      "start": 3
+    }
+  ]
+}
