@@ -1,0 +1,288 @@
+{
+  "id": "medical-shuttle",
+  "name": "Medical Shuttle Rotation",
+  "status": "Active",
+  "priority": "High",
+  "classification": "CONFIDENTIAL",
+  "horizon_hours": 12,
+  "description": "Synthetic exercise: five transports run patient transfers, supply runs and staff rotations between hospitals. Several jobs cannot start before a patient or consignment is ready.",
+  "bases": [
+    {
+      "id": "North",
+      "name": "North Hospital",
+      "lat": 19.99,
+      "lon": 73.79
+    },
+    {
+      "id": "Central",
+      "name": "Central Hospital",
+      "lat": 18.52,
+      "lon": 73.86
+    },
+    {
+      "id": "South",
+      "name": "South Clinic",
+      "lat": 16.7,
+      "lon": 74.24
+    }
+  ],
+  "resources": [
+    {
+      "id": "M1",
+      "name": "Shuttle 1",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 93,
+      "fuel": 88,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "M2",
+      "name": "Shuttle 2",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 89,
+      "fuel": 75,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "M3",
+      "name": "Shuttle 3",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 84,
+      "fuel": 69,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "M4",
+      "name": "Shuttle 4",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 78,
+      "fuel": 60,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "M5",
+      "name": "Shuttle 5",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 91,
+      "fuel": 82,
+      "image": "aircraft.svg"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P1",
+      "name": "Patient transfer - cardiac",
+      "duration": 2,
+      "deadline": 5,
+      "priority": 3,
+      "base": "North"
+    },
+    {
+      "id": "P2",
+      "name": "Organ transport",
+      "duration": 2.5,
+      "deadline": 6,
+      "priority": 3,
+      "base": "Central"
+    },
+    {
+      "id": "P3",
+      "name": "Blood supply run",
+      "duration": 2,
+      "deadline": 8,
+      "priority": 3,
+      "base": "South"
+    },
+    {
+      "id": "P4",
+      "name": "Medical team rotation",
+      "duration": 3,
+      "deadline": 9,
+      "priority": 2,
+      "base": "North"
+    },
+    {
+      "id": "P5",
+      "name": "Vaccine cold-chain delivery",
+      "duration": 3,
+      "deadline": 10,
+      "priority": 2,
+      "earliest_start": 1,
+      "base": "South"
+    },
+    {
+      "id": "P6",
+      "name": "Patient transfer - trauma",
+      "duration": 2.5,
+      "deadline": 7,
+      "priority": 3,
+      "base": "Central"
+    },
+    {
+      "id": "P7",
+      "name": "Equipment return",
+      "duration": 2,
+      "deadline": 12,
+      "priority": 1
+    },
+    {
+      "id": "P8",
+      "name": "Oxygen cylinders",
+      "duration": 2,
+      "deadline": 8,
+      "priority": 2,
+      "base": "North"
+    },
+    {
+      "id": "P9",
+      "name": "Specialist doctor shuttle",
+      "duration": 3,
+      "deadline": 11,
+      "priority": 2,
+      "earliest_start": 2,
+      "base": "Central"
+    },
+    {
+      "id": "P10",
+      "name": "Discharge transfer",
+      "duration": 2,
+      "deadline": 12,
+      "priority": 1,
+      "earliest_start": 3,
+      "base": "South"
+    },
+    {
+      "id": "P11",
+      "name": "Lab sample run",
+      "duration": 1.5,
+      "deadline": 6,
+      "priority": 2
+    },
+    {
+      "id": "P12",
+      "name": "Hospital supplies",
+      "duration": 3,
+      "deadline": 12,
+      "priority": 1
+    },
+    {
+      "id": "P13",
+      "name": "Staff relief",
+      "duration": 2,
+      "deadline": 12,
+      "priority": 1,
+      "predecessors": [
+        "P4"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "Shuttle 2 hydraulic fault",
+      "type": "Resource breakdown",
+      "resource": "M2",
+      "from": 1,
+      "to": 6
+    },
+    {
+      "id": "s2",
+      "title": "Vaccine consignment delayed",
+      "type": "Mission delay",
+      "task": "P5",
+      "delay": 2.5
+    },
+    {
+      "id": "s3",
+      "title": "Emergency patient transfer",
+      "type": "New urgent mission",
+      "urgent_task": {
+        "id": "U1",
+        "name": "Emergency patient transfer",
+        "duration": 2,
+        "earliest_start": 2,
+        "deadline": 5,
+        "priority": 5
+      }
+    },
+    {
+      "id": "s4",
+      "title": "Shuttle 5 returns early to base",
+      "type": "Early return",
+      "resource": "M5",
+      "available_until": 7
+    }
+  ],
+  "baseline": [
+    {
+      "task": "P7",
+      "resource": "M1",
+      "start": 0
+    },
+    {
+      "task": "P1",
+      "resource": "M1",
+      "start": 2
+    },
+    {
+      "task": "P8",
+      "resource": "M1",
+      "start": 4
+    },
+    {
+      "task": "P5",
+      "resource": "M1",
+      "start": 6
+    },
+    {
+      "task": "P11",
+      "resource": "M2",
+      "start": 0
+    },
+    {
+      "task": "P3",
+      "resource": "M2",
+      "start": 1.5
+    },
+    {
+      "task": "P13",
+      "resource": "M2",
+      "start": 3.5
+    },
+    {
+      "task": "P12",
+      "resource": "M3",
+      "start": 0
+    },
+    {
+      "task": "P2",
+      "resource": "M3",
+      "start": 3
+    },
+    {
+      "task": "P4",
+      "resource": "M4",
+      "start": 0
+    },
+    {
+      "task": "P10",
+      "resource": "M4",
+      "start": 3
+    },
+    {
+      "task": "P6",
+      "resource": "M5",
+      "start": 0
+    },
+    {
+      "task": "P9",
+      "resource": "M5",
+      "start": 2.5
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "id": "training-sorties",
+  "name": "Training Sorties",
+  "status": "Planned",
+  "priority": "Medium",
+  "classification": "SECRET",
+  "horizon_hours": 16,
+  "description": "Synthetic exercise: training sorties on three trainers with ordering rules (a second sortie follows the first). One trainer is in maintenance and one transport ferries instructors.",
+  "bases": [
+    {
+      "id": "Field",
+      "name": "Training Field",
+      "lat": 18.58,
+      "lon": 73.92
+    },
+    {
+      "id": "Range",
+      "name": "Practice Range",
+      "lat": 17.45,
+      "lon": 78.47
+    }
+  ],
+  "resources": [
+    {
+      "id": "TR1",
+      "name": "Trainer 1",
+      "type": "TRAINER",
+      "status": "AVAILABLE",
+      "health": 92,
+      "fuel": 90,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "TR2",
+      "name": "Trainer 2",
+      "type": "TRAINER",
+      "status": "AVAILABLE",
+      "health": 86,
+      "fuel": 77,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "TR3",
+      "name": "Trainer 3",
+      "type": "TRAINER",
+      "status": "AVAILABLE",
+      "health": 81,
+      "fuel": 70,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "TR4",
+      "name": "Trainer 4",
+      "type": "TRAINER",
+      "status": "MAINTENANCE",
+      "health": 52,
+      "fuel": 40,
+      "image": "aircraft.svg"
+    },
+    {
+      "id": "X1",
+      "name": "Ferry Transport",
+      "type": "TRANSPORT",
+      "status": "AVAILABLE",
+      "health": 88,
+      "fuel": 74,
+      "image": "aircraft.svg"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "S1",
+      "name": "Basic sortie - A1",
+      "duration": 2,
+      "deadline": 6,
+      "priority": 2,
+      "resource_type": "TRAINER",
+      "base": "Field"
+    },
+    {
+      "id": "S2",
+      "name": "Basic sortie - A2",
+      "duration": 2,
+      "deadline": 8,
+      "priority": 2,
+      "resource_type": "TRAINER",
+      "predecessors": [
+        "S1"
+      ],
+      "base": "Field"
+    },
+    {
+      "id": "S3",
+      "name": "Navigation sortie - B1",
+      "duration": 2.5,
+      "deadline": 8,
+      "priority": 2,
+      "resource_type": "TRAINER",
+      "base": "Range"
+    },
+    {
+      "id": "S4",
+      "name": "Navigation sortie - B2",
+      "duration": 2.5,
+      "deadline": 10,
+      "priority": 2,
+      "resource_type": "TRAINER",
+      "predecessors": [
+        "S3"
+      ],
+      "base": "Range"
+    },
+    {
+      "id": "S5",
+      "name": "Check flight - C1",
+      "duration": 2,
+      "deadline": 12,
+      "priority": 3,
+      "resource_type": "TRAINER",
+      "predecessors": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "Night sortie - D1",
+      "duration": 3,
+      "deadline": 16,
+      "priority": 1,
+      "resource_type": "TRAINER",
+      "earliest_start": 8
+    },
+    {
+      "id": "S7",
+      "name": "Instrument sortie - E1",
+      "duration": 2,
+      "deadline": 12,
+      "priority": 2,
+      "resource_type": "TRAINER"
+    },
+    {
+      "id": "S8",
+      "name": "Instrument sortie - E2",
+      "duration": 2,
+      "deadline": 14,
+      "priority": 1,
+      "resource_type": "TRAINER",
+      "predecessors": [
+        "S7"
+      ]
+    },
+    {
+      "id": "F1",
+      "name": "Ferry instructors to range",
+      "duration": 3,
+      "deadline": 6,
+      "priority": 3,
+      "resource_type": "TRANSPORT",
+      "base": "Range"
+    },
+    {
+      "id": "F2",
+      "name": "Return ferry",
+      "duration": 3,
+      "deadline": 14,
+      "priority": 1,
+      "resource_type": "TRANSPORT",
+      "predecessors": [
+        "F1"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "Trainer 2 engine fault",
+      "type": "Resource breakdown",
+      "resource": "TR2",
+      "from": 3,
+      "to": 9
+    },
+    {
+      "id": "s2",
+      "title": "Navigation sortie postponed",
+      "type": "Mission delay",
+      "task": "S3",
+      "delay": 1.5
+    },
+    {
+      "id": "s3",
+      "title": "Urgent check flight added",
+      "type": "New urgent mission",
+      "urgent_task": {
+        "id": "U1",
+        "name": "Urgent check flight",
+        "duration": 2,
+        "earliest_start": 4,
+        "deadline": 9,
+        "priority": 5,
+        "resource_type": "TRAINER"
+      }
+    },
+    {
+      "id": "s4",
+      "title": "Trainer 1 recalled early",
+      "type": "Early return",
+      "resource": "TR1",
+      "available_until": 10
+    }
+  ],
+  "baseline": [
+    {
+      "task": "S1",
+      "resource": "TR1",
+      "start": 0
+    },
+    {
+      "task": "S8",
+      "resource": "TR1",
+      "start": 2
+    },
+    {
+      "task": "S5",
+      "resource": "TR1",
+      "start": 5
+    },
+    {
+      "task": "S6",
+      "resource": "TR1",
+      "start": 8
+    },
+    {
+      "task": "S7",
+      "resource": "TR2",
+      "start": 0
+    },
+    {
+      "task": "S2",
+      "resource": "TR2",
+      "start": 2
+    },
+    {
+      "task": "S3",
+      "resource": "TR3",
+      "start": 0
+    },
+    {
+      "task": "S4",
+      "resource": "TR3",
+      "start": 2.5
+    },
+    {
+      "task": "F1",
+      "resource": "X1",
+      "start": 0
+    },
+    {
+      "task": "F2",
+      "resource": "X1",
+      "start": 3
+    }
+  ]
+}
