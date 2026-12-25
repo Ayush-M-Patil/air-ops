@@ -45,6 +45,6 @@ NAV = [
     {"label": "Weather",        "icon": "ti-cloud-storm",    "url": "weather",     "roles": ("planner", "commander", "admin")},
     {"label": "Simulation",     "icon": "ti-player-play",    "url": "simulation",  "roles": ("planner", "admin")},
     {"label": "Analytics",      "icon": "ti-chart-bar",      "url": "analytics",   "roles": ("planner", "commander", "admin")},
-    {"label": "My_tasks",       "icon": "ti-list-check",     "url": "my_tasks",     "roles": ("soldier",)},
+    {"label": "My tasks",       "icon": "ti-list-check",     "url": "my_tasks",     "roles": ("soldier",)},
     {"label": "Audit log",      "icon": "ti-file-text",      "url": "audit_log",                     "roles": ("commander", "admin")},
 ]
