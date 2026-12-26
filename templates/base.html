@@ -14,9 +14,25 @@
   <link rel="stylesheet" href="{% static 'css/analytics.css' %}">
   <link rel="stylesheet" href="{% static 'css/weather.css' %}">
   <link rel="stylesheet" href="{% static 'css/simulation.css' %}">
+  <link rel="stylesheet" href="{% static 'css/cinematic.css' %}">
 </head>
-<body>
-  {% block content %}{% endblock %}
+<body class="airops-site">
+  <div class="cinematic-scene" aria-hidden="true">
+    <div class="cinematic-atmosphere"></div>
+    <div class="cinematic-clouds cinematic-clouds-far"></div>
+    <div class="cinematic-clouds cinematic-clouds-mid"></div>
+    <div class="cinematic-clouds cinematic-clouds-near"></div>
+    <img class="cinematic-aircraft" src="{% static 'img/cinematic/transport-aircraft.svg' %}" alt="">
+    <div class="cinematic-vignette"></div>
+  </div>
+  <div class="site-content">{% block content %}{% endblock %}</div>
   {% block extra_js %}{% endblock %}
+  <script>
+    window.addEventListener("storage", function (event) {
+      if (event.key === "airops-auth-change" && event.newValue) {
+        window.location.reload();
+      }
+    });
+  </script>
 </body>
 </html>

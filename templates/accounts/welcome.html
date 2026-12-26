@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Welcome | AirOps{% endblock %}
 {% block content %}
+{% if auth_change_event %}
+<script>
+  localStorage.setItem("airops-auth-change", "{{ auth_change_event|escapejs }}");
+</script>
+{% endif %}
 <div class="gate">
   <div class="gate-inner">
     <span class="brand-mark"><i class="ti {{ info.icon }}"></i></span>

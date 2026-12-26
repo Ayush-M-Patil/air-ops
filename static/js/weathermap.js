@@ -18,7 +18,7 @@
     maxZoom: 12, attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
 
-  var colors = { low: "#34D399", medium: "#FBBF24", high: "#F87171" };
+  var colors = { low: "#82A88A", medium: "#C09A55", high: "#A31C1B" };
   var points = [];
   D.bases.forEach(function (b) {
     var c = colors[b.level] || colors.low;

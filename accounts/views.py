@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -61,6 +63,7 @@ def login_view(request):
         return redirect(back)
 
     login(request, user)
+    request.session["auth_change_event"] = uuid.uuid4().hex
     log(request, "login", f"role={role}")
     return redirect("welcome")
 
@@ -72,7 +75,12 @@ def welcome(request):
         logout(request)
         messages.error(request, "This account has no role assigned. Ask an admin.")
         return redirect("role_select")
-    return render(request, "accounts/welcome.html", {"role": profile.role, "info": ROLES[profile.role]})
+    auth_change_event = request.session.pop("auth_change_event", "")
+    return render(request, "accounts/welcome.html", {
+        "role": profile.role,
+        "info": ROLES[profile.role],
+        "auth_change_event": auth_change_event,
+    })
 
 
 @require_POST

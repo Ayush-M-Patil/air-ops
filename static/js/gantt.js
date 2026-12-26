@@ -9,8 +9,8 @@
       type: "bar", orientation: "h",
       x: [r.duration], y: [r.resource], base: [r.start],
       text: [r.task], textposition: "inside", insidetextanchor: "middle",
-      marker: { color: "#38BDF8", opacity: 0.9, line: { color: "#0B0F14", width: 1 } },
-      textfont: { color: "#0B0F14", size: 12 },
+      marker: { color: "#A31C1B", opacity: 0.92, line: { color: "#EDEBE6", width: 1 } },
+      textfont: { color: "#EDEBE6", size: 12 },
       hovertemplate: "<b>" + r.task + "</b> " + r.name + "<br>Start " + r.start + " h, ends " +
         (r.start + r.duration) + " h<br>Deadline " + r.deadline + " h<extra></extra>",
       showlegend: false
@@ -22,9 +22,9 @@
     height: 70 + ids.length * 52,
     margin: { l: 44, r: 16, t: 8, b: 40 },
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { color: "#8B98A9", family: "Inter, sans-serif", size: 12 },
-    xaxis: { range: [0, horizon], dtick: 1, gridcolor: "#243040", zeroline: false, title: { text: "Hours" } },
-    yaxis: { categoryorder: "array", categoryarray: ids, autorange: "reversed", gridcolor: "#243040" },
+    font: { color: "#A6AAA2", family: "Inter, sans-serif", size: 12 },
+    xaxis: { range: [0, horizon], dtick: 1, gridcolor: "rgba(237,235,230,.12)", zeroline: false, title: { text: "Hours" } },
+    yaxis: { categoryorder: "array", categoryarray: ids, autorange: "reversed", gridcolor: "rgba(237,235,230,.12)" },
     bargap: 0.35
   };
 

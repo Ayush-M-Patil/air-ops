@@ -4,15 +4,15 @@
 {% block content %}
 <div class="shell">
 
-  <aside class="sidebar">
-    <a class="brand" href="{% url 'welcome' %}">
+  <aside class="sidebar" id="app-sidebar">
+    <a class="brand" href="{% url 'welcome' %}" aria-label="AirOps home">
       <span class="brand-mark sm"><i class="ti ti-plane-departure"></i></span>
       <span><b>AirOps</b><small>Resilient scheduling</small></span>
     </a>
     <div class="nav-label">Modules</div>
-    <nav>
+    <nav id="app-navigation">
       {% for item in nav_items %}
-      <a class="nav-item {% if item.active %}active{% endif %}" href="{{ item.href }}">
+      <a class="nav-item {% if item.active %}active{% endif %}" href="{{ item.href }}" aria-label="{{ item.label }}">
         <i class="ti {{ item.icon }}"></i><span>{{ item.label }}</span>
         {% if item.badge %}<span class="nav-badge">{{ item.badge }}</span>{% endif %}
       </a>
@@ -22,7 +22,14 @@
 
   <div class="main-col">
     <header class="topbar">
-      <div class="top-title">{% block heading %}{% endblock %}</div>
+      <div class="topbar-start">
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle"
+                aria-label="Toggle navigation" aria-expanded="true"
+                aria-controls="app-sidebar app-navigation" title="Toggle navigation">
+          <i class="ti ti-menu-2" aria-hidden="true"></i>
+        </button>
+        <div class="top-title">{% block heading %}{% endblock %}</div>
+      </div>
       <div class="top-right">
         <span class="clock" id="utc-clock"></span>
         <span class="clr-pill clr-{{ clearance_name|lower }}" title="Your clearance level"><i class="ti ti-lock"></i>{{ clearance_name }}</span>
